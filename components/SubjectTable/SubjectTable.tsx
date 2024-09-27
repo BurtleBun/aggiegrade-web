@@ -3,16 +3,18 @@ import { Table, Loader, Text, Container, Title, Tooltip, Badge, Divider } from '
 import { AreaChart, LineChart, BarChart, DonutChart, PieChart } from '@mantine/charts';
 import React, { useEffect, useState, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
-import parse, { domToReact } from 'html-react-parser'; // Import html-react-parser and domToReact
+import parse, { domToReact } from 'html-react-parser';
 import '@mantine/charts/styles.css';
+import { DataTable, type DataTableSortStatus } from 'mantine-datatable';
+import sortBy from 'lodash/sortBy';
 
 interface SubjectTableProps {
   selectedQuery: string | null;
 }
 
 // Define the data structure for each row
-interface CourseData {
-  term: string; // Changed from semester and year to term
+interface CourseData extends Record<string, unknown>{
+  term: string;
   section: string;
   instructorName: string;
   totalStudents: number;
@@ -43,7 +45,13 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
   const [loading, setLoading] = useState(true);
   const [courseChartData, setCourseChartData] = useState<any[]>([]);
   const [sectionInfos, setSectionInfos] = useState<SectionInfo[]>([]);
-  const [courseInfo, setCourseInfo] = useState<any>(null); // New state for course information
+  const [courseInfo, setCourseInfo] = useState<any>(null);
+  const [records, setRecords] = useState(courseData);
+
+  const [sortStatus, setSortStatus] = useState<DataTableSortStatus>({
+    columnAccessor: 'term',
+    direction: 'asc',
+  });
 
   // Memoize processChartData function
   const processChartData = useCallback((data: CourseData[]) => {
@@ -103,7 +111,7 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
           const data = await response.json();
 
           const processedData: CourseData[] = data.map((item: any) => ({
-            term: `${item.Semester} ${item.Year}`, // Combine semester and year into term
+            term: `${item.Semester} ${item.Year}`,
             section: item.Section || 'N/A',
             instructorName: item.InstructorName || 'Unknown',
             totalStudents: item.TotalStudents || 0,
@@ -147,6 +155,12 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
     }
   }, [query, processChartData]);
 
+  useEffect(() => {
+    // Sort records based on sortStatus
+    const sortedRecords = sortBy(courseData, sortStatus.columnAccessor);
+    setRecords(sortStatus.direction === 'desc' ? sortedRecords.reverse() : sortedRecords);
+  }, [sortStatus, courseData]);
+
   // New useEffect to fetch course information
   useEffect(() => {
     if (query) {
@@ -181,11 +195,9 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
   // Transform function to modify HTML elements
   const transform = (node: any) => {
     if (node.type === 'tag' && node.name === 'a') {
-      // Remove hyperlinks but keep the text
       return <span>{domToReact(node.children)}</span>;
     }
     if (node.type === 'tag' && node.name === 'span' && node.attribs.class === 'hours') {
-      // Add indentation after the first </span>
       return (
         <>
           {domToReact(node.children)}
@@ -195,7 +207,6 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
       );
     }
     if (node.type === 'tag' && node.name === 'strong' && node.parent && node.parent.name === 'p') {
-      // Add indentation before the second <strong>
       return (
         <>
           <br />
@@ -317,8 +328,6 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
       </React.Fragment>
     </Table.Tr>
   ));
-  
-  
 
   return (
     // Displaying Section Title
@@ -381,7 +390,7 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
             color: `var(--mantine-color-${['indigo', 'blue', 'teal', 'cyan', 'green', 'yellow', 'orange', 'red'][index % 8]}-6)`,
           }))}
           tickLine="y"
-          yAxisProps={{ domain: [0, 4] }} // Assuming GPA range is 0-4
+          yAxisProps={{ domain: [0, 4] }}
           withLegend
           orientation="horizontal"
           tooltipAnimationDuration={200}
@@ -399,11 +408,11 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
           labelsPosition="outside"
           labelsType="percent"
           strokeWidth={1}
-          tooltipDataSource='segment'
+          tooltipDataSource="segment"
         />
       </div>
 
-      <Table
+      {/* <Table
         striped
         highlightOnHover
         withTableBorder
@@ -416,7 +425,7 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
       >
         <Table.Thead>
           <Table.Tr>
-            <Table.Th>Term</Table.Th> {/* Change Semester and Year to Term */}
+            <Table.Th>Term</Table.Th>
             <Table.Th>Section</Table.Th>
             <Table.Th>Instructor</Table.Th>
             <Tooltip
@@ -488,8 +497,36 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
           </Table.Tr>
         </Table.Thead>
         <Table.Tbody>{rows}</Table.Tbody>
-        {/* <Table.Caption>Course performance data</Table.Caption> */}
-      </Table>
+      </Table> */}
+
+      <DataTable
+        columns={[
+          { accessor: 'term', title: 'Term', sortable: true },
+          { accessor: 'section', title: 'Section', sortable: true },
+          { accessor: 'instructorName', title: 'Instructor', sortable: true },
+          { accessor: 'totalStudents', title: '# Enrolled', sortable: true },
+          { accessor: 'a', title: 'A', sortable: true },
+          { accessor: 'b', title: 'B', sortable: true },
+          { accessor: 'c', title: 'C', sortable: true },
+          { accessor: 'd', title: 'D', sortable: true },
+          { accessor: 'f', title: 'F', sortable: true },
+          { accessor: 'droppedWithdrawn', title: 'Q' },
+          { accessor: 'incomplete', title: 'I', sortable: true },
+          { accessor: 'satisfactory', title: 'S', sortable: true },
+          { accessor: 'unsatisfactory', title: 'U', sortable: true },
+          { accessor: 'noGrade', title: 'X', sortable: true },
+          { accessor: 'averageGPA', title: 'Average GPA', sortable: true },
+        ]}
+        sortStatus={sortStatus}
+        onSortStatusChange={setSortStatus}
+        records={records}
+        striped
+        highlightOnHover
+        withTableBorder
+        withColumnBorders
+        borderRadius="sm"
+        verticalAlign="center"
+      />
     </Container>
   );
 }
