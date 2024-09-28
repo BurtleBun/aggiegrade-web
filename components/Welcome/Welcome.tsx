@@ -34,9 +34,23 @@ const mockdata = [
 
 export function Welcome() {
   const theme = useMantineTheme();
+
+  const handleDataClick = () => {
+    // Dispatch a custom event when "Data" is clicked
+    const event = new CustomEvent('openSearchBar');
+    window.dispatchEvent(event);
+  };
+
   const features = mockdata.map((feature) => (
     <Card key={feature.title} shadow="md" radius="md" className={classes.card} padding="xl">
-      <Text fz="lg" fw={500} className={classes.cardTitle} mt="md">
+      <Text 
+        fz="lg" 
+        fw={500} 
+        className={classes.cardTitle} 
+        mt="md"
+        onClick={feature.title === "Data" ? handleDataClick : undefined}
+        style={feature.title === "Data" ? { cursor: 'pointer' } : undefined}
+      >
         {feature.title}
       </Text>
       <Text fz="sm" c="dimmed" mt="sm" className={classes.cardDesc}>

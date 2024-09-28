@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { Autocomplete, Group, Burger, rem, Drawer, ScrollArea, Stack } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { IconSearch } from '@tabler/icons-react';
@@ -27,6 +27,7 @@ export function HeaderSearch() {
   const [opened, { toggle, close }] = useDisclosure(false);
   const [instructorNames, setInstructorNames] = useState<string[]>([]);
   const [subjectAndCourses, setSubjectAndCourses] = useState<string[]>([]);
+  const searchRef = useRef<HTMLInputElement>(null);
 
   const handleSearch = (item: string, group: string) => {
     setSearchTerm(item);
@@ -120,6 +121,20 @@ export function HeaderSearch() {
       </Link>
   ));
 
+  useEffect(() => {
+    const handleOpenSearchBar = () => {
+      if (searchRef.current) {
+        searchRef.current.focus();
+      }
+    };
+
+    window.addEventListener('openSearchBar', handleOpenSearchBar);
+
+    return () => {
+      window.removeEventListener('openSearchBar', handleOpenSearchBar);
+    };
+  }, []);
+
   return (
     <header className={classes.header}>
       <Burger
@@ -131,9 +146,12 @@ export function HeaderSearch() {
         hiddenFrom="sm"
       />
       <div className={classes.inner}>
-        <div className={classes.logo}>AggieGrade</div>
+      <Link href="/" className={classes.logo}>
+          <div>AggieGrade</div>
+        </Link>
 
         <Autocomplete
+          ref={searchRef}
           className={classes.search}
           placeholder="Search for a Course/Instructor"
           leftSection={<IconSearch style={{ width: rem(16), height: rem(16) }} stroke={1.5} />}

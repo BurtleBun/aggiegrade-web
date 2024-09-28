@@ -29,6 +29,9 @@
   font-weight: bold;
   margin-right: rem(20px); /* Spacing between logo and search bar */
   color: light-dark(var(--mantine-color-white), var(--mantine-color-white));
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
 }
 
 .links {
