@@ -25,12 +25,11 @@
 }
 
 .logo {
-  font-size: rem(24px); /* Adjust the font size as needed */
+  font-size: rem(24px);
   font-weight: bold;
-  margin-right: rem(20px); /* Spacing between logo and search bar */
-  color: light-dark(var(--mantine-color-white), var(--mantine-color-white));
+  margin-right: rem(20px);
+  color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-white));
   text-decoration: none;
-  color: inherit;
   cursor: pointer;
 }
 
