@@ -15,30 +15,40 @@
 .inner {
   height: rem(70px);
   display: flex;
-  justify-content: center;
+  justify-content: space-between;
   align-items: center;
   flex-wrap: nowrap;
-  flex-direction: row;
   width: 100%;
   max-width: 1200px;
   position: relative;
 }
 
+.logoContainer {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
 .logo {
   font-size: rem(24px);
   font-weight: bold;
-  margin-right: rem(20px);
   color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-white));
   text-decoration: none;
   cursor: pointer;
 }
 
+.search {
+  flex: 1 1 auto;
+  max-width: 450px;
+  min-width: 200px;
+  margin: 0 1rem;
+}
+
 .links {
   display: flex;
   align-items: center;
-  justify-content: center;
-  margin-left: rem(10px);
-  flex-wrap: nowrap;
+  justify-content: flex-end;
+  flex: 0 0 auto;
 }
 
 .link {
@@ -48,8 +58,8 @@
   border-radius: var(--mantine-radius-sm);
   text-decoration: none;
   color: light-dark(var(--mantine-color-white), var(--mantine-color-dark-0));
-  font-size: rem(16px); 
-  font-weight: 500;
+  font-size: rem(17px); 
+  font-weight: bold;
 
   @mixin hover {
     background-color: light-dark(var(--mantine-color-gray-5), var(--mantine-color-dark-6));
@@ -59,14 +69,6 @@
     height: rem(42px);
     width: 100%;
   }
-}
-
-.search {
-  flex-grow: 1;
-  max-width: 600px;
-  min-width: 200px;
-  justify-content: center;
-  position: relative;
 }
 
 .colorSchemeToggle {

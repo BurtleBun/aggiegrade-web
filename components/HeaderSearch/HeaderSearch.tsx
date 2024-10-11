@@ -17,7 +17,7 @@ interface SubjectAndCourse {
 const links = [
   { link: '/', label: 'Home' },
   { link: '/random', label: 'Random' },
-  // { link: '/', label: 'FAQ' },
+  { link: '/changelog', label: 'Changelog' },
   // { link: '/', label: 'About' },
 ];
 
@@ -146,9 +146,12 @@ export function HeaderSearch() {
         hiddenFrom="sm"
       />
       <div className={classes.inner}>
-      <Link href="/" className={classes.logo}>
-          <div>AggieGrade</div>
-        </Link>
+        
+      <div className={classes.logoContainer}>
+          <Link href="/" className={classes.logo}>
+            <div>AggieGrade</div>
+          </Link>
+        </div>
 
         <Autocomplete
           ref={searchRef}
@@ -168,6 +171,7 @@ export function HeaderSearch() {
           limit={5}
           maxDropdownHeight={500}
           visibleFrom="xs"
+          comboboxProps={{ transitionProps: { transition: 'pop', duration: 200 } }}
           onOptionSubmit={(item) => {
             // Determine if the selected item is an instructor or a course
             const group = instructorNames.includes(item) ? 'Instructors' : 'Courses';
@@ -177,7 +181,6 @@ export function HeaderSearch() {
 
         <Group className={classes.links} visibleFrom="sm">
           {items}
-          <ActionToggle />
         </Group>
       </div>
 
@@ -194,7 +197,6 @@ export function HeaderSearch() {
         <ScrollArea h={`calc(100vh - ${rem(80)})`} mx="-md">
           <Stack>
             {drawerItems}
-            <ActionToggle />
           </Stack>
         </ScrollArea>
       </Drawer>

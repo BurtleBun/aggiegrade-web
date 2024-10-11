@@ -22,3 +22,19 @@
       display: block;
     }
   }
+  
+  .switchWrapper {
+    cursor: pointer;
+  }
+  
+  .switch {
+    cursor: pointer;
+  }
+  
+  .track {
+    cursor: pointer !important;
+  }
+  
+  .thumb {
+    cursor: pointer !important;
+  }

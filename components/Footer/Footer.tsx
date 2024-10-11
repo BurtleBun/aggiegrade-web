@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from 'react';
 import { Anchor, Group, ActionIcon, rem, Text } from '@mantine/core';
-import { IconBrandTwitter, IconBrandYoutube, IconBrandInstagram, IconBrandGithub } from '@tabler/icons-react';
+import { IconBrandGithub } from '@tabler/icons-react';
+import { ActionToggle } from '../ActionToggle/ActionToggle';
 import classes from '../Footer/Footer.module.css';
 
 const links = [
@@ -36,15 +37,16 @@ export function Footer() {
         </Text>
 
         <Group className={classes.links}>
-            Version 0.2
+            Version 1.0.0
             {items}
         </Group>
 
         <Group gap="xs" justify="flex-end" wrap="nowrap">
+          <ActionToggle />
           <a href="https://github.com/aggiegrade" target="_blank" rel="noopener noreferrer">
-          <ActionIcon size="lg" variant="default" radius="xl">
-            <IconBrandGithub style={{ width: rem(18), height: rem(18) }} stroke={1.5} />
-          </ActionIcon>
+            <ActionIcon size="lg" variant="default" radius="xl">
+              <IconBrandGithub style={{ width: rem(18), height: rem(18) }} stroke={1.5} />
+            </ActionIcon>
           </a>
         </Group>
       </div>

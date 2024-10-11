@@ -14,6 +14,7 @@ import {
 } from '@mantine/core';
 import { IconInfoCircle } from '@tabler/icons-react';
 import classes from './Welcome.module.css';
+import Link from 'next/link';
 
 const mockdata = [
   {
@@ -43,15 +44,22 @@ export function Welcome() {
 
   const features = mockdata.map((feature) => (
     <Card key={feature.title} shadow="md" radius="md" className={classes.card} padding="xl">
-      <Text 
-        fz="lg" 
-        fw={500} 
-        className={classes.cardTitle} 
-        mt="md"
-        onClick={feature.title === "Data" ? handleDataClick : undefined}
-        style={feature.title === "Data" ? { cursor: 'pointer' } : undefined}
-      >
-        {feature.title}
+      <Text fz="lg" fw={500} className={classes.cardTitle} mt="md">
+        {feature.title === "Data" ? (
+          <span 
+            onClick={handleDataClick}
+            className={classes.clickableText}
+          >
+            Data
+          </span>
+        ) : feature.title === "Updates" ? (
+          <span 
+            onClick={() => window.location.href = "/changelog"}
+            className={classes.clickableText}
+          >
+            Updates
+          </span>
+        ) : feature.title}
       </Text>
       <Text fz="sm" c="dimmed" mt="sm" className={classes.cardDesc}>
         {feature.description}

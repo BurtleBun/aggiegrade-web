@@ -1,0 +1,376 @@
+import React from 'react';
+import { Timeline, Text, Container, Title } from '@mantine/core';
+import classes from './Changelog.module.css';
+
+export function Changelog() {
+  return (
+    <Container className={classes.changelogContainer}>
+      <div className={classes.changelogBox}>
+        <Title order={1} className={classes.changelogTitle}>
+          Changelog
+        </Title>
+      </div>
+      <div className={classes.changelogBox}>
+        <Timeline
+          color="rgba(163, 29, 29, 1)"
+          radius="lg"
+          active={10}
+          reverseActive
+          bulletSize={23}
+          className={classes.timeline}
+        >
+
+          <Timeline.Item
+            lineVariant="dashed"
+            title={
+              <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                <span style={{ fontSize: 'larger', fontWeight: 'bold' }}>To-Do List</span>
+                <Text size="sm" c="dimmed">
+                  {/* Date */}
+                </Text>
+              </div>
+            }
+            className={classes.timelineItem}
+          >
+            <ul style={{ margin: 0, paddingLeft: '50px', paddingBottom: '15px' }}>
+              <li>
+                <Text size="md">Include a legend for pie chart in course/instructor pages</Text>
+              </li>
+              <li>
+                <Text size="md">Alter "Average GPA over time" graph to a line graph to better display trends</Text>
+              </li>
+              <li>
+                <Text size="md">Implement larger data sample of grade distribution</Text>
+              </li>
+              <ul>
+                <li>
+                  <Text size="md">
+                    Currently only has data from 2019-2024, with some sections missing. Currently waiting on response for open records request.
+                  </Text>
+                </li>
+              </ul>
+              <li>
+                <Text size="md">Optimize API calls to improve performance</Text>
+              </li>
+              <ul>
+                <li>
+                  <Text size="md">Currently makes 2 API calls for courses and instructors</Text>
+                </li>
+                <li>
+                  <Text size="md">
+                    Loading an instructor/course page makes an additional API call from TAMU's
+                    public course catalog API.
+                  </Text>
+                </li>
+              </ul>
+            </ul>
+          </Timeline.Item>
+
+          <Timeline.Item
+            title={
+              <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                <span style={{ fontSize: 'larger', fontWeight: 'bold' }}>v1.0.0</span>
+                <Text size="sm" c="dimmed">
+                  October 11, 2024
+                </Text>
+              </div>
+            }
+            className={classes.timelineItem}
+          >
+            <ul style={{ margin: 0, paddingLeft: '50px', paddingBottom: '15px' }}>
+              <li>
+                <Text size="md">
+                  Frontend and backend deployed to vercel, now accessible to the public
+                </Text>
+              </li>
+              <li>
+                <Text size="md">
+                  Clicking on "Updates" button in the homepage will take users to the Changelog page
+                </Text>
+              </li>
+              <li>
+                <Text size="md">
+                  Clicking on "Data" button in the homepage will open the searchbar for users
+                </Text>
+              </li>
+              <li>
+                <Text size="md">Header & Footer</Text>
+                <ul>
+                  <li>
+                    <Text size="md">Spaced out header navigation links</Text>
+                  </li>
+                  <li>
+                    <Text size="md">Adjusted searchbar size</Text>
+                  </li>
+                  <li>
+                    <Text size="md">Moved light/dark mode toggle to the right of footer</Text>
+                  </li>
+                  <li>
+                    <Text size="md">
+                      Hovering over light/dark mode toggle will now change cursor to pointer
+                    </Text>
+                  </li>
+                  <li>
+                    <Text size="md">
+                      Searchbar now has a transition effect when opening/closing
+                    </Text>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </Timeline.Item>
+
+          <Timeline.Item
+            title={
+              <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                <span style={{ fontSize: 'larger', fontWeight: 'bold' }}>v0.1.3</span>
+                <Text size="sm" c="dimmed">
+                  September 27, 2024
+                </Text>
+              </div>
+            }
+            className={classes.timelineItem}
+          >
+            <ul style={{ margin: 0, paddingLeft: '50px', paddingBottom: '15px' }}>
+              <li>
+                <Text size="md">Update API endpoints to be compatible with vercel deployment</Text>
+              </li>
+              <ul>
+                <li>
+                  <Text size="md">Configured CORS to work with public domain</Text>
+                </li>
+              </ul>
+            </ul>
+          </Timeline.Item>
+
+          <Timeline.Item
+            title={
+              <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                <span style={{ fontSize: 'larger', fontWeight: 'bold' }}>v0.1.2</span>
+                <Text size="sm" c="dimmed">
+                  September 26, 2024
+                </Text>
+              </div>
+            }
+            className={classes.timelineItem}
+          >
+            <ul style={{ margin: 0, paddingLeft: '50px', paddingBottom: '15px' }}>
+              <li>
+                <Text size="md">
+                  Added data tables to Instructor and Course pages. Columns should now be able to be
+                  sorted
+                </Text>
+              </li>
+            </ul>
+          </Timeline.Item>
+
+          <Timeline.Item
+            title={
+              <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                <span style={{ fontSize: 'larger', fontWeight: 'bold' }}>v0.1.1</span>
+                <Text size="sm" c="dimmed">
+                  September 25, 2024
+                </Text>
+              </div>
+            }
+            className={classes.timelineItem}
+          >
+            <ul style={{ margin: 0, paddingLeft: '50px', paddingBottom: '15px' }}>
+              <li>
+                <Text size="md">
+                  Completed Instructor & Course pages to display data in graphs/tables
+                </Text>
+              </li>
+            </ul>
+          </Timeline.Item>
+
+          <Timeline.Item
+            title={
+              <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                <span style={{ fontSize: 'larger', fontWeight: 'bold' }}>v0.1.0</span>
+                <Text size="sm" c="dimmed">
+                  September 11, 2024
+                </Text>
+              </div>
+            }
+            className={classes.timelineItem}
+          >
+            <ul style={{ margin: 0, paddingLeft: '50px', paddingBottom: '15px' }}>
+              <li>
+                <Text size="md">Subject and Instructor pages are now fully functional</Text>
+              </li>
+            </ul>
+          </Timeline.Item>
+
+          <Timeline.Item
+            title={
+              <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                <span style={{ fontSize: 'larger', fontWeight: 'bold' }}>v0.0.5</span>
+                <Text size="sm" c="dimmed">
+                  September 10, 2024
+                </Text>
+              </div>
+            }
+            className={classes.timelineItem}
+          >
+            <ul style={{ margin: 0, paddingLeft: '50px', paddingBottom: '15px' }}>
+              <li>
+                <Text size="md">
+                  Completed Instructor & Course pages to display data in graphs/tables
+                </Text>
+              </li>
+            </ul>
+          </Timeline.Item>
+
+          <Timeline.Item
+            title={
+              <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                <span style={{ fontSize: 'larger', fontWeight: 'bold' }}>v0.0.4</span>
+                <Text size="sm" c="dimmed">
+                  September 8, 2024
+                </Text>
+              </div>
+            }
+            className={classes.timelineItem}
+          >
+            <ul style={{ margin: 0, paddingLeft: '50px', paddingBottom: '15px' }}>
+              <li>
+                <Text size="md">Imported new chart styles for Course & Instructor pages</Text>
+              </li>
+            </ul>
+          </Timeline.Item>
+
+          <Timeline.Item
+            title={
+              <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                <span style={{ fontSize: 'larger', fontWeight: 'bold' }}>v0.0.3</span>
+                <Text size="sm" c="dimmed">
+                  September 7, 2024
+                </Text>
+              </div>
+            }
+            className={classes.timelineItem}
+          >
+            <ul style={{ margin: 0, paddingLeft: '50px', paddingBottom: '15px' }}>
+              <li>
+                <Text size="md">Instructor and Courses</Text>
+                <ul>
+                  <li>
+                    <Text size="md">Instructor & Course pages will display a table</Text>
+                  </li>
+                  <li>
+                    <Text size="md">Properly format data table to display dynamic course data</Text>
+                  </li>
+                  <li>
+                    <Text size="md" fw={700} c="red">
+                      Instructor data is not implemented yet
+                    </Text>
+                  </li>
+                </ul>
+              </li>
+              <li>
+                <Text size="md">
+                  Connected frontend to backend API for Instructor and Course pages
+                </Text>
+              </li>
+            </ul>
+          </Timeline.Item>
+
+          <Timeline.Item
+            title={
+              <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                <span style={{ fontSize: 'larger', fontWeight: 'bold' }}>v0.0.2</span>
+                <Text size="sm" c="dimmed">
+                  September 6, 2024
+                </Text>
+              </div>
+            }
+            className={classes.timelineItem}
+          >
+            <ul style={{ margin: 0, paddingLeft: '50px', paddingBottom: '15px' }}>
+              <li>
+                <Text size="md">Header searchbar can now route to a subject page</Text>
+              </li>
+              <li>
+                <Text size="md">Subject page will query the API for courses and display them</Text>
+              </li>
+              <li>
+                <Text size="md" fw={700} c="red">
+                  Only SUBJECT pages are currently supported
+                </Text>
+              </li>
+            </ul>
+          </Timeline.Item>
+
+          <Timeline.Item
+            title={
+              <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                <span style={{ fontSize: 'larger', fontWeight: 'bold' }}>v0.0.1</span>
+                <Text size="sm" c="dimmed">
+                  Sep 2, 2024
+                </Text>
+              </div>
+            }
+            className={classes.timelineItem}
+          >
+            <ul style={{ margin: 0, paddingLeft: '50px', paddingBottom: '15px' }}>
+              <li>
+                <Text size="md">
+                  Enabled course/instructor searchbar functionality to work onOptionSubmit
+                </Text>
+              </li>
+              <li>
+                <Text size="md">Linked API call to the searchbar and displayed results</Text>
+              </li>
+              <li>
+                <Text size="md">
+                  Selecting option in searchbar will allow app to identify which option was selected
+                </Text>
+              </li>
+            </ul>
+          </Timeline.Item>
+
+          <Timeline.Item
+            title={
+              <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                <span style={{ fontSize: 'larger', fontWeight: 'bold' }}>v0.0</span>
+                <Text size="sm" c="dimmed">
+                  August 31, 2024
+                </Text>
+              </div>
+            }
+            className={classes.timelineItem}
+          >
+            <ul style={{ margin: 0, paddingLeft: '50px', paddingBottom: '15px' }}>
+              <li>
+                <Text size="md">Set up basic project structure and files</Text>
+              </li>
+              <li>
+                <Text size="md">Configured development environment and dependencies</Text>
+              </li>
+              <li>
+                <Text size="md">Created main page layout and footer</Text>
+              </li>
+              <li>
+                <Text size="md">Refined footer component</Text>
+              </li>
+              <li>
+                <Text size="md">Updated header components</Text>
+              </li>
+              <li>
+                <Text size="md">
+                  Established foundational structure for a static web application
+                </Text>
+              </li>
+              <li>
+                <Text size="md">Created basic UI components without backend functionality</Text>
+              </li>
+            </ul>
+          </Timeline.Item>
+        </Timeline>
+      </div>
+    </Container>
+  );
+}
+
+export default Changelog;

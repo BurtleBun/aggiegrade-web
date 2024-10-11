@@ -49,3 +49,8 @@
 .drawerLink .link {
   color: light-dark(var(--mantine-color-black), var(--mantine-color-black)) !important;
 }
+
+.clickableText {
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
