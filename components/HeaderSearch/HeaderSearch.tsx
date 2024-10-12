@@ -69,41 +69,21 @@ export function HeaderSearch() {
   ));
 
   useEffect(() => {
-    const fetchInstructors = async () => {
+    const fetchHeaderSearchData = async () => {
       try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/instructors`);
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/header-search-data`);
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
         }
-        const instructors = await response.json();
-        const names = instructors.map(
-          (instructor: { instructorname: string }) => instructor.instructorname
-        );
-        setInstructorNames(names);
+        const data = await response.json();
+        setInstructorNames(data.instructors);
+        setSubjectAndCourses(data.subjectAndCourses);
       } catch (error) {
-        console.error('Failed to fetch instructors:', error);
+        console.error('Failed to fetch header search data:', error);
       }
     };
 
-    const fetchSubjectAndCourses = async () => {
-      try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/subject-and-course`);
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        const subjectsAndCourses: SubjectAndCourse[] = await response.json();
-        const formattedSubjectAndCourses = subjectsAndCourses.map(
-          (item) => `${item.SubjectCode} ${item.Course}`
-        );
-        const uniqueSubjectAndCourses = Array.from(new Set(formattedSubjectAndCourses));
-        setSubjectAndCourses(uniqueSubjectAndCourses);
-      } catch (error) {
-        console.error('Failed to fetch subject and courses:', error);
-      }
-    };
-
-    fetchInstructors();
-    fetchSubjectAndCourses();
+    fetchHeaderSearchData();
   }, []);
 
   const drawerItems = links.map((link) => (

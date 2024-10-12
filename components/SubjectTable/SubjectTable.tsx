@@ -53,6 +53,31 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
     direction: 'asc',
   });
 
+  const sortTerms = (a: string, b: string) => {
+    const [aSemester, aYear] = a.split(' ');
+    const [bSemester, bYear] = b.split(' ');
+
+    if (aYear !== bYear) {
+      return parseInt(aYear) - parseInt(bYear);
+    }
+
+    const semesterOrder = { SPRING: 0, SUMMER: 1, FALL: 2 };
+    return (
+      semesterOrder[aSemester as keyof typeof semesterOrder] -
+      semesterOrder[bSemester as keyof typeof semesterOrder]
+    );
+  };
+
+  useEffect(() => {
+    const data = [...courseData];
+    if (sortStatus.columnAccessor === 'term') {
+      data.sort((a, b) => sortTerms(a.term, b.term));
+    } else {
+      sortBy(data, sortStatus.columnAccessor);
+    }
+    setRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
+  }, [sortStatus, courseData]);
+
   // Memoize processChartData function
   const processChartData = useCallback((data: CourseData[]) => {
     const termMap = new Map<string, { [instructor: string]: number[] }>();
@@ -154,12 +179,6 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
       fetchCourseData();
     }
   }, [query, processChartData]);
-
-  useEffect(() => {
-    // Sort records based on sortStatus
-    const sortedRecords = sortBy(courseData, sortStatus.columnAccessor);
-    setRecords(sortStatus.direction === 'desc' ? sortedRecords.reverse() : sortedRecords);
-  }, [sortStatus, courseData]);
 
   // New useEffect to fetch course information
   useEffect(() => {
@@ -411,93 +430,6 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
           tooltipDataSource="segment"
         />
       </div>
-
-      {/* <Table
-        striped
-        highlightOnHover
-        withTableBorder
-        verticalSpacing="md"
-        withColumnBorders
-        stickyHeader
-        stickyHeaderOffset={69}
-        style={{ maxWidth: '100%', overflowX: 'auto', marginTop: '20px' }}
-        className="custom-table"
-      >
-        <Table.Thead>
-          <Table.Tr>
-            <Table.Th>Term</Table.Th>
-            <Table.Th>Section</Table.Th>
-            <Table.Th>Instructor</Table.Th>
-            <Tooltip
-              label="Total number of students who have been enrolled in this course"
-              transitionProps={{ transition: 'scale-y', duration: 300 }}
-            >
-              <Table.Th># Enrolled</Table.Th>
-            </Tooltip>
-            <Tooltip
-              label="Number of A's given for this section"
-              transitionProps={{ transition: 'scale-y', duration: 300 }}
-            >
-              <Table.Th>A</Table.Th>
-            </Tooltip>
-            <Tooltip
-              label="Number of B's given for this section"
-              transitionProps={{ transition: 'scale-y', duration: 300 }}
-            >
-              <Table.Th>B</Table.Th>
-            </Tooltip>
-            <Tooltip
-              label="Number of C's given for this section"
-              transitionProps={{ transition: 'scale-y', duration: 300 }}
-            >
-              <Table.Th>C</Table.Th>
-            </Tooltip>
-            <Tooltip
-              label="Number of D's given for this section"
-              transitionProps={{ transition: 'scale-y', duration: 300 }}
-            >
-              <Table.Th>D</Table.Th>
-            </Tooltip>
-            <Tooltip
-              label="Number of F's given for this section"
-              transitionProps={{ transition: 'scale-y', duration: 300 }}
-            >
-              <Table.Th>F</Table.Th>
-            </Tooltip>
-            <Tooltip
-              label="Dropped/Withdrawn"
-              transitionProps={{ transition: 'scale-y', duration: 300 }}
-            >
-              <Table.Th>Q</Table.Th>
-            </Tooltip>
-            <Tooltip label="Incomplete" transitionProps={{ transition: 'scale-y', duration: 300 }}>
-              <Table.Th>I</Table.Th>
-            </Tooltip>
-            <Tooltip
-              label="Satisfactory"
-              transitionProps={{ transition: 'scale-y', duration: 300 }}
-            >
-              <Table.Th>S</Table.Th>
-            </Tooltip>
-            <Tooltip
-              label="Unsatisfactory"
-              transitionProps={{ transition: 'scale-y', duration: 300 }}
-            >
-              <Table.Th>U</Table.Th>
-            </Tooltip>
-            <Tooltip label="No Grade" transitionProps={{ transition: 'scale-y', duration: 300 }}>
-              <Table.Th>X</Table.Th>
-            </Tooltip>
-            <Tooltip
-              label="Grade Point Average for this section"
-              transitionProps={{ transition: 'scale-y', duration: 300 }}
-            >
-              <Table.Th>Average GPA</Table.Th>
-            </Tooltip>
-          </Table.Tr>
-        </Table.Thead>
-        <Table.Tbody>{rows}</Table.Tbody>
-      </Table> */}
 
       <DataTable
         columns={[

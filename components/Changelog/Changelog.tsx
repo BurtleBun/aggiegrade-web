@@ -14,17 +14,16 @@ export function Changelog() {
         <Timeline
           color="rgba(163, 29, 29, 1)"
           radius="lg"
-          active={10}
+          active={11}
           reverseActive
           bulletSize={23}
           className={classes.timeline}
         >
-
           <Timeline.Item
             lineVariant="dashed"
             title={
               <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-                <span style={{ fontSize: 'larger', fontWeight: 'bold' }}>To-Do List</span>
+                <span style={{ fontSize: 'larger', fontWeight: 'bold' }}>Planned Features</span>
                 <Text size="sm" c="dimmed">
                   {/* Date */}
                 </Text>
@@ -34,28 +33,31 @@ export function Changelog() {
           >
             <ul style={{ margin: 0, paddingLeft: '50px', paddingBottom: '15px' }}>
               <li>
-                <Text size="md">Include a legend for pie chart in course/instructor pages</Text>
-              </li>
-              <li>
-                <Text size="md">Alter "Average GPA over time" graph to a line graph to better display trends</Text>
-              </li>
-              <li>
-                <Text size="md">Implement larger data sample of grade distribution</Text>
+                <Text size="md">Database overhaul:</Text>
               </li>
               <ul>
                 <li>
                   <Text size="md">
-                    Currently only has data from 2019-2024, with some sections missing. Currently waiting on response for open records request.
+                    Currently only has data from 2019-2024, with some sections missing. Currently
+                    waiting on response for open records request.
                   </Text>
                 </li>
+                <li>
+                  <Text size="md">Issue with extracting data from PDF files causing errors within the dataset</Text>
+                </li>
               </ul>
+              <li>
+                <Text size="md">Include a legend for pie chart in course/instructor pages</Text>
+              </li>
+              <li>
+                <Text size="md">
+                  Alter "Average GPA over time" graph to a line graph to better display trends
+                </Text>
+              </li>
               <li>
                 <Text size="md">Optimize API calls to improve performance</Text>
               </li>
               <ul>
-                <li>
-                  <Text size="md">Currently makes 2 API calls for courses and instructors</Text>
-                </li>
                 <li>
                   <Text size="md">
                     Loading an instructor/course page makes an additional API call from TAMU's
@@ -63,6 +65,27 @@ export function Changelog() {
                   </Text>
                 </li>
               </ul>
+            </ul>
+          </Timeline.Item>
+
+          <Timeline.Item
+            title={
+              <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                <span style={{ fontSize: 'larger', fontWeight: 'bold' }}>v1.0.1</span>
+                <Text size="sm" c="dimmed">
+                  October 12, 2024
+                </Text>
+              </div>
+            }
+            className={classes.timelineItem}
+          >
+            <ul style={{ margin: 0, paddingLeft: '50px', paddingBottom: '15px' }}>
+              <li>
+                <Text size="md">Filtering the "Term" column in the table will no longer sort alphabetically and will display terms in chronological order </Text>
+              </li>
+              <li>
+                <Text size="md">Optimized API call for the searchbar</Text>
+              </li>
             </ul>
           </Timeline.Item>
 

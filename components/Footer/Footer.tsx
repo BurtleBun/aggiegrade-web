@@ -37,7 +37,7 @@ export function Footer() {
         </Text>
 
         <Group className={classes.links}>
-            Version 1.0.0
+            Version 1.0.1
             {items}
         </Group>
 
