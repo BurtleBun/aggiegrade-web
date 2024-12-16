@@ -37,14 +37,14 @@ export function Footer() {
         </Text>
 
         <Group className={classes.links}>
-            Version 1.0.1
+            Version 1.1.0
             {items}
         </Group>
 
         <Group gap="xs" justify="flex-end" wrap="nowrap">
           <ActionToggle />
           <a href="https://github.com/aggiegrade" target="_blank" rel="noopener noreferrer">
-            <ActionIcon size="lg" variant="default" radius="xl">
+            <ActionIcon size="lg" variant="default" radius="xl" style={{ marginRight: rem(75) }}>
               <IconBrandGithub style={{ width: rem(18), height: rem(18) }} stroke={1.5} />
             </ActionIcon>
           </a>

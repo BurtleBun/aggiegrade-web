@@ -1,5 +1,5 @@
 'use client';
-import { Table, Loader, Text, Container, Title, Tooltip, Badge, Divider } from '@mantine/core';
+import { Table, Loader, Text, Container, Title, Tooltip, Badge, Divider, Affix, Button, rem, Transition } from '@mantine/core';
 import { AreaChart, LineChart, BarChart, DonutChart, PieChart } from '@mantine/charts';
 import React, { useEffect, useState, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -7,6 +7,8 @@ import parse, { domToReact } from 'html-react-parser';
 import '@mantine/charts/styles.css';
 import { DataTable, type DataTableSortStatus } from 'mantine-datatable';
 import sortBy from 'lodash/sortBy';
+import { IconArrowUp } from '@tabler/icons-react';
+import { useWindowScroll } from '@mantine/hooks';
 
 interface SubjectTableProps {
   selectedQuery: string | null;
@@ -61,6 +63,12 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
     direction: 'asc',
   });
 
+  const PAGE_SIZES = [10, 25, 50, 100];
+  const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
+  const [page, setPage] = useState(1);
+
+  const [scroll, scrollTo] = useWindowScroll();
+
   const sortTerms = (a: string, b: string) => {
     const [aSemester, aYear] = a.split(' ');
     const [bSemester, bYear] = b.split(' ');
@@ -85,6 +93,16 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
     }
     setRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
   }, [sortStatus, courseData]);
+
+  useEffect(() => {
+    const from = (page - 1) * pageSize;
+    const to = from + pageSize;
+    setRecords(courseData.slice(from, to));
+  }, [page, pageSize, courseData]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [pageSize]);
 
   // Memoize processChartData function
   const processChartData = useCallback((data: CourseData[]) => {
@@ -311,7 +329,6 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
             : 'Loading...'}
         </Title>
 
-        {/* Display averages below title */}
         <Tooltip
           label="Grade Point Average"
           position="bottom"
@@ -331,112 +348,115 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
           <Badge color="red" size="lg">{dropWithdrawRate}% D/W</Badge>
         </Tooltip>
 
-        {/* Display course information */}
-        {courseInfo && (
-          <div>
-            <Text>test2</Text>
-          </div>
-        )}
-      </div>
+        {/* Add course description here */}
+        <Text mt="md" style={{ whiteSpace: 'pre-wrap' }}>
+          {courseData.length > 0 ? courseData[0].coursedescription : ''}
+        </Text>
 
-      <Divider my="md" size={8} label="Basic Information" />
-      <div>
-        <Text>Earliest Record: {earliestRecord}</Text>
-        <Text>Latest Record: {latestRecord}</Text>
-        <Text># of Instructors: {numberOfInstructors}</Text>
-        <Text># of Sections: {numberOfSections}</Text>
-        <Text>Average # of Students per Section: {averageStudentsPerSection}</Text>
-      </div>
-
-      <Divider my="md" size={8} label="Data" />
-      <div>
-        <Title order={4} style={{ marginBottom: '20px' }}>
-          Average GPA over time by Instructor
-        </Title>
-        <div style={{ marginBottom: '150px' }}>
-          <LineChart
-            xAxisLabel="Term"
-            yAxisLabel="Average GPA"
-            h={600}
-            data={courseChartData}
-            dataKey="term"
-            series={getAllInstructors(courseChartData).map((instructor, index) => ({
-              name: instructor,
-              color: `var(--mantine-color-${['indigo', 'blue', 'teal', 'cyan', 'green', 'yellow', 'orange', 'red'][index % 8]}-6)`,
-            }))}
-            tickLine="y"
-            yAxisProps={{ domain: [2, 4] }}
-            withLegend
-            curveType="linear"
-            connectNulls
-            tooltipAnimationDuration={200}
-            legendProps={{ verticalAlign: 'bottom', height: 10, layout: 'vertical' }}
-          />
+        <Divider my="md" size={8} label="Basic Information" />
+        <div>
+          <Text>Earliest Record: {earliestRecord}</Text>
+          <Text>Latest Record: {latestRecord}</Text>
+          <Text># of Instructors: {numberOfInstructors}</Text>
+          <Text># of Sections: {numberOfSections}</Text>
+          <Text>Average # of Students per Section: {averageStudentsPerSection}</Text>
         </div>
 
-        <Divider my="md" size={8} label="Grade Distribution" />
-        <div style={{ display: 'flex', justifyContent: 'center', marginTop: '20px', flexDirection: 'column', alignItems: 'center' }}>
-          <div style={{ 
-            width: '100%', 
-            height: '40px', 
-            display: 'flex',
-            borderRadius: '4px',
-            overflow: 'hidden'
-          }}>
-            {[
-              { grade: 'A', count: gradeCounts.a, color: 'var(--mantine-color-green-6)' },
-              { grade: 'B', count: gradeCounts.b, color: 'var(--mantine-color-blue-6)' },
-              { grade: 'C', count: gradeCounts.c, color: 'var(--mantine-color-yellow-6)' },
-              { grade: 'D', count: gradeCounts.d, color: 'var(--mantine-color-orange-6)' },
-              { grade: 'F', count: gradeCounts.f, color: 'var(--mantine-color-red-6)' },
-              { grade: 'Q', count: gradeCounts.q, color: 'var(--mantine-color-gray-6)' },
-              { grade: 'I', count: gradeCounts.i, color: 'var(--mantine-color-violet-6)' },
-              { grade: 'S', count: gradeCounts.s, color: 'var(--mantine-color-teal-6)' },
-              { grade: 'U', count: gradeCounts.u, color: 'var(--mantine-color-pink-6)' },
-              { grade: 'X', count: gradeCounts.x, color: 'var(--mantine-color-brown-6)' }
-            ].filter(grade => grade.count > 0)
-              .map(grade => {
-                const percentage = (grade.count / totalStudents) * 100;
-                return (
-                  <Tooltip 
-                    key={grade.grade} 
-                    label={`${grade.grade}: ${grade.count} (${percentage.toFixed(1)}%)`}
-                    transitionProps={{ transition: 'fade-up', duration: 300 }}
-                  >
-                    <div 
-                      style={{
-                        width: `${percentage}%`,
-                        backgroundColor: grade.color,
-                        transition: 'width 0.3s ease',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        color: 'white',
-                        fontSize: '14px',
-                        fontWeight: 'bold',
-                        textShadow: '1px 1px 2px rgba(0,0,0,0.5)'
-                      }}
-                    >
-                      {percentage > 3 ? grade.grade : ''}
-                    </div>
-                  </Tooltip>
-                );
-            })}
+        <Divider my="md" size={8} label="Data" />
+        <div>
+          <Title order={4} style={{ marginBottom: '20px' }}>
+            Average GPA over time by Instructor
+          </Title>
+          <div style={{ marginBottom: '150px' }}>
+            <LineChart
+              xAxisLabel="Term"
+              yAxisLabel="Average GPA"
+              h={400}
+              data={courseChartData}
+              dataKey="term"
+              series={getAllInstructors(courseChartData).map((instructor, index) => ({
+                name: instructor,
+                color: `var(--mantine-color-${['indigo', 'blue', 'teal', 'cyan', 'green', 'yellow', 'orange', 'red'][index % 8]}-6)`,
+              }))}
+              tickLine="xy"
+              yAxisProps={{ domain: [2, 4] }}
+              withLegend
+              curveType="linear"
+              connectNulls
+              tooltipAnimationDuration={200}
+              legendProps ={{ verticalAlign: 'bottom', height: 10 }}
+              styles={{
+                legend: {
+                  marginTop: '1rem',
+                }
+              }}
+            />
           </div>
-          
-          <div style={{ marginTop: '20px', textAlign: 'center' }}>
-            <Text>
-              <span style={{ color: 'var(--mantine-color-green-6)' }}>A: {gradeCounts.a}</span> | 
-              <span style={{ color: 'var(--mantine-color-blue-6)' }}>B: {gradeCounts.b}</span> | 
-              <span style={{ color: 'var(--mantine-color-yellow-6)' }}>C: {gradeCounts.c}</span> | 
-              <span style={{ color: 'var(--mantine-color-orange-6)' }}>D: {gradeCounts.d}</span> | 
-              <span style={{ color: 'var(--mantine-color-red-6)' }}>F: {gradeCounts.f}</span> | 
-              <span style={{ color: 'var(--mantine-color-gray-6)' }}>Q: {gradeCounts.q}</span> | 
-              <span style={{ color: 'var(--mantine-color-violet-6)' }}>I: {gradeCounts.i}</span> | 
-              <span style={{ color: 'var(--mantine-color-teal-6)' }}>S: {gradeCounts.s}</span> | 
-              <span style={{ color: 'var(--mantine-color-pink-6)' }}>U: {gradeCounts.u}</span> | 
-              <span style={{ color: 'var(--mantine-color-brown-6)' }}>X: {gradeCounts.x}</span>
-            </Text>
+
+          <Divider my="md" size={8} label="Grade Distribution" />
+          <div style={{ display: 'flex', justifyContent: 'center', marginTop: '20px', flexDirection: 'column', alignItems: 'center' }}>
+            <div style={{ 
+              width: '100%', 
+              height: '40px', 
+              display: 'flex',
+              borderRadius: '4px',
+              overflow: 'hidden'
+            }}>
+              {[
+                { grade: 'A', count: gradeCounts.a, color: 'var(--mantine-color-green-6)' },
+                { grade: 'B', count: gradeCounts.b, color: 'var(--mantine-color-blue-6)' },
+                { grade: 'C', count: gradeCounts.c, color: 'var(--mantine-color-yellow-6)' },
+                { grade: 'D', count: gradeCounts.d, color: 'var(--mantine-color-orange-6)' },
+                { grade: 'F', count: gradeCounts.f, color: 'var(--mantine-color-red-6)' },
+                { grade: 'Q', count: gradeCounts.q, color: 'var(--mantine-color-gray-6)' },
+                { grade: 'I', count: gradeCounts.i, color: 'var(--mantine-color-violet-6)' },
+                { grade: 'S', count: gradeCounts.s, color: 'var(--mantine-color-teal-6)' },
+                { grade: 'U', count: gradeCounts.u, color: 'var(--mantine-color-pink-6)' },
+                { grade: 'X', count: gradeCounts.x, color: 'var(--mantine-color-brown-6)' }
+              ].filter(grade => grade.count > 0)
+                .map(grade => {
+                  const percentage = (grade.count / totalStudents) * 100;
+                  return (
+                    <Tooltip 
+                      key={grade.grade} 
+                      label={`${grade.grade}: ${grade.count} (${percentage.toFixed(1)}%)`}
+                      transitionProps={{ transition: 'fade-up', duration: 300 }}
+                    >
+                      <div 
+                        style={{
+                          width: `${percentage}%`,
+                          backgroundColor: grade.color,
+                          transition: 'width 0.3s ease',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          color: 'white',
+                          fontSize: '14px',
+                          fontWeight: 'bold',
+                          textShadow: '1px 1px 2px rgba(0,0,0,0.5)'
+                        }}
+                      >
+                        {percentage > 3 ? grade.grade : ''}
+                      </div>
+                    </Tooltip>
+                  );
+              })}
+            </div>
+            
+            <div style={{ marginTop: '20px', textAlign: 'center' }}>
+              <Text>
+                <span style={{ color: 'var(--mantine-color-green-6)' }}>A: {gradeCounts.a}</span> | 
+                <span style={{ color: 'var(--mantine-color-blue-6)' }}>B: {gradeCounts.b}</span> | 
+                <span style={{ color: 'var(--mantine-color-yellow-6)' }}>C: {gradeCounts.c}</span> | 
+                <span style={{ color: 'var(--mantine-color-orange-6)' }}>D: {gradeCounts.d}</span> | 
+                <span style={{ color: 'var(--mantine-color-red-6)' }}>F: {gradeCounts.f}</span> | 
+                <span style={{ color: 'var(--mantine-color-gray-6)' }}>Q: {gradeCounts.q}</span> | 
+                <span style={{ color: 'var(--mantine-color-violet-6)' }}>I: {gradeCounts.i}</span> | 
+                <span style={{ color: 'var(--mantine-color-teal-6)' }}>S: {gradeCounts.s}</span> | 
+                <span style={{ color: 'var(--mantine-color-pink-6)' }}>U: {gradeCounts.u}</span> | 
+                <span style={{ color: 'var(--mantine-color-brown-6)' }}>X: {gradeCounts.x}</span>
+              </Text>
+            </div>
           </div>
         </div>
       </div>
@@ -633,7 +653,29 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
         withColumnBorders
         borderRadius="sm"
         verticalAlign="center"
+        totalRecords={courseData.length}
+        recordsPerPage={pageSize}
+        page={page}
+        onPageChange={(p) => setPage(p)}
+        recordsPerPageOptions={PAGE_SIZES}
+        onRecordsPerPageChange={setPageSize}
+        paginationText={({ from, to, totalRecords }) => `${from}-${to} of ${totalRecords} sections`}
+        paginationSize="md"
       />
+
+      <Affix position={{ bottom: rem(15), right: rem(25) }}>
+        <Transition transition="slide-up" mounted={scroll.y > 300}>
+          {(transitionStyles) => (
+            <Button
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              p="xs"
+              style={transitionStyles}
+            >
+              <IconArrowUp size={18} />
+            </Button>
+          )}
+        </Transition>
+      </Affix>
     </Container>
   );
 }
