@@ -15,20 +15,28 @@ interface SubjectTableProps {
 // Define the data structure for each row
 interface CourseData extends Record<string, unknown>{
   term: string;
+  coursenumber: string;
   section: string;
-  instructorName: string;
-  totalStudents: number;
+  coursetitle: string;
+  subjectcode: string;
+  coursedescription: string;
+  instructorname: string;
+  totalstudents: number;
+  credit: number;
+  lechour: number;
+  labhour: number;
+  otherhour: number;
   a: number;
   b: number;
   c: number;
   d: number;
   f: number;
-  droppedWithdrawn: number;
-  incomplete: number;
-  satisfactory: number;
-  unsatisfactory: number;
-  noGrade: number;
-  averageGPA: number;
+  q: number;
+  i: number;
+  s: number;
+  u: number;
+  x: number;
+  averagegpa: number;
 }
 
 interface SectionInfo {
@@ -88,10 +96,10 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
         termMap.set(item.term, {});
       }
       const termData = termMap.get(item.term)!;
-      if (!termData[item.instructorName]) {
-        termData[item.instructorName] = [];
+      if (!termData[item.instructorname]) {
+        termData[item.instructorname] = [];
       }
-      termData[item.instructorName].push(item.averageGPA);
+      termData[item.instructorname].push(item.averagegpa);
     });
 
     // Calculate averages and format data for the chart
@@ -136,21 +144,29 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
           const data = await response.json();
 
           const processedData: CourseData[] = data.map((item: any) => ({
-            term: `${item.Semester} ${item.Year}`,
+            term: item.Term || 'N/A',
+            coursenumber: item.CourseNumber || 'N/A',
             section: item.Section || 'N/A',
-            instructorName: item.InstructorName || 'Unknown',
-            totalStudents: item.TotalStudents || 0,
+            coursetitle: item.CourseTitle || 'N/A',
+            subjectcode: item.SubjectCode || 'N/A',
+            coursedescription: item.CourseDescription || 'N/A',
+            instructorname: item.Instructor || 'N/A',
+            totalstudents: item.TotalStudents || 0,
+            credit: item.Credits || 0,
+            lechour: item.LectureHours || 0,
+            labhour: item.LabHours || 0,
+            otherhour: item.OtherHours || 0,
             a: item.A || 0,
             b: item.B || 0,
             c: item.C || 0,
             d: item.D || 0,
             f: item.F || 0,
-            droppedWithdrawn: item.DroppedWithdrawn || 0,
-            incomplete: item.Incomplete || 0,
-            satisfactory: item.Satisfactory || 0,
-            unsatisfactory: item.Unsatisfactory || 0,
-            noGrade: item.NoGrade || 0,
-            averageGPA: parseFloat(item.Average_GPA) || null,
+            q: item.DroppedWithdrawn || 0,
+            i: item.Incomplete || 0,
+            s: item.Satisfactory || 0,
+            u: item.Unsatisfactory || 0,
+            x: item.NoGrade || 0,
+            averagegpa: parseFloat(item.Average_GPA) || null,
           }));
 
           setCourseData(processedData);
@@ -159,8 +175,8 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
           const newSectionInfos: SectionInfo[] = processedData.map((item) => ({
             term: item.term,
             section: item.section,
-            instructor: item.instructorName,
-            averageGPA: item.averageGPA,
+            instructor: item.instructorname,
+            averageGPA: item.averagegpa,
           }));
           setSectionInfos(newSectionInfos);
           // console.log('Section Infos:', sectionInfos); // Debugging
@@ -180,75 +196,12 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
     }
   }, [query, processChartData]);
 
-  // New useEffect to fetch course information
-  useEffect(() => {
-    if (query) {
-      const fetchCourseInfo = async () => {
-        try {
-          const response = await fetch(
-            `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/course-information`,
-            {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify({ alias: query }),
-            }
-          );
-
-          if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-          }
-
-          const data = await response.json();
-          setCourseInfo(data);
-        } catch (error) {
-          console.error('Failed to fetch course information:', error);
-        }
-      };
-
-      fetchCourseInfo();
-    }
-  }, [query]);
-
-  // Transform function to modify HTML elements
-  const transform = (node: any) => {
-    if (node.type === 'tag' && node.name === 'a') {
-      return <span>{domToReact(node.children)}</span>;
-    }
-    if (node.type === 'tag' && node.name === 'span' && node.attribs.class === 'hours') {
-      return (
-        <>
-          {domToReact(node.children)}
-          <br />
-          <br />
-        </>
-      );
-    }
-    if (node.type === 'tag' && node.name === 'strong' && node.parent && node.parent.name === 'p') {
-      return (
-        <>
-          <br />
-          <br />
-          {domToReact(node.children)}
-        </>
-      );
-    }
-  };
-
-  // New variables to store course information
-  const courseCode = courseInfo?.code;
-  const courseTitle = courseInfo?.title;
-  const courseDescription = courseInfo?.description
-    ? parse(courseInfo.description, { replace: transform })
-    : '';
-
   // Calculate average GPA and drop/withdraw rate
-  const totalGPA = courseData.reduce((sum, item) => sum + item.averageGPA * item.totalStudents, 0);
-  const totalStudents = courseData.reduce((sum, item) => sum + item.totalStudents, 0);
+  const totalGPA = courseData.reduce((sum, item) => sum + item.averagegpa * item.totalstudents, 0);
+  const totalStudents = courseData.reduce((sum, item) => sum + item.totalstudents, 0);
   const averageGPA = totalStudents ? (totalGPA / totalStudents).toFixed(2) : 'N/A';
 
-  const totalDroppedWithdrawn = courseData.reduce((sum, item) => sum + item.droppedWithdrawn, 0);
+  const totalDroppedWithdrawn = courseData.reduce((sum, item) => sum + item.q, 0);
   const dropWithdrawRate = totalStudents
     ? ((totalDroppedWithdrawn / totalStudents) * 100).toFixed(2)
     : 'N/A';
@@ -271,7 +224,7 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
   });
   const earliestRecord = sortedTerms.length ? sortedTerms[0] : 'N/A';
   const latestRecord = sortedTerms.length ? sortedTerms[sortedTerms.length - 1] : 'N/A';
-  const instructors = new Set(courseData.map((item) => item.instructorName));
+  const instructors = new Set(courseData.map((item) => item.instructorname));
   const numberOfInstructors = instructors.size;
   const numberOfSections = courseData.length;
   const averageStudentsPerSection = numberOfSections
@@ -302,11 +255,11 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
       acc.c += item.c;
       acc.d += item.d;
       acc.f += item.f;
-      acc.q += item.droppedWithdrawn;
-      acc.i += item.incomplete;
-      acc.s += item.satisfactory;
-      acc.u += item.unsatisfactory;
-      acc.x += item.noGrade;
+      acc.q += item.q;
+      acc.i += item.i;
+      acc.s += item.s;
+      acc.u += item.u;
+      acc.x += item.x;
       return acc;
     },
     { a: 0, b: 0, c: 0, d: 0, f: 0, q: 0, i: 0, s: 0, u: 0, x: 0 }
@@ -331,19 +284,19 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
       <React.Fragment>
         <Table.Td>{item.term.trim()}</Table.Td>
         <Table.Td>{item.section.trim()}</Table.Td>
-        <Table.Td>{item.instructorName.trim()}</Table.Td>
-        <Table.Td>{item.totalStudents}</Table.Td>
+        <Table.Td>{item.instructorname.trim()}</Table.Td>
+        <Table.Td>{item.totalstudents}</Table.Td>
         <Table.Td>{item.a}</Table.Td>
         <Table.Td>{item.b}</Table.Td>
         <Table.Td>{item.c}</Table.Td>
         <Table.Td>{item.d}</Table.Td>
         <Table.Td>{item.f}</Table.Td>
-        <Table.Td>{item.droppedWithdrawn}</Table.Td>
-        <Table.Td>{item.incomplete}</Table.Td>
-        <Table.Td>{item.satisfactory}</Table.Td>
-        <Table.Td>{item.unsatisfactory}</Table.Td>
-        <Table.Td>{item.noGrade}</Table.Td>
-        <Table.Td>{item.averageGPA}</Table.Td>
+        <Table.Td>{item.q}</Table.Td>
+        <Table.Td>{item.i}</Table.Td>
+        <Table.Td>{item.s}</Table.Td>
+        <Table.Td>{item.u}</Table.Td>
+        <Table.Td>{item.x}</Table.Td>
+        <Table.Td>{item.averagegpa}</Table.Td>
       </React.Fragment>
     </Table.Tr>
   ));
@@ -353,7 +306,9 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
     <Container size="lg" style={{ marginTop: '20px' }}>
       <div>
         <Title order={1} style={{ marginBottom: '5px', marginTop: '0px' }}>
-          {query}: {courseTitle}
+          {courseData.length > 0 
+            ? `${courseData[0].subjectcode} ${courseData[0].coursenumber} - ${courseData[0].coursetitle}`
+            : 'Loading...'}
         </Title>
 
         {/* Display averages below title */}
@@ -363,7 +318,7 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
           offset={5}
           transitionProps={{ transition: 'fade-down', duration: 300 }}
         >
-          <Badge color="blue" style={{ marginRight: '10px' }}>
+          <Badge color="blue" size="lg" style={{ marginRight: '10px' }}>
             {averageGPA} GPA
           </Badge>
         </Tooltip>
@@ -373,13 +328,13 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
           offset={5}
           transitionProps={{ transition: 'fade-down', duration: 300 }}
         >
-          <Badge color="red">{dropWithdrawRate}% D/W</Badge>
+          <Badge color="red" size="lg">{dropWithdrawRate}% D/W</Badge>
         </Tooltip>
 
         {/* Display course information */}
         {courseInfo && (
           <div>
-            <Text>{courseDescription}</Text>
+            <Text>test2</Text>
           </div>
         )}
       </div>
@@ -398,56 +353,276 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
         <Title order={4} style={{ marginBottom: '20px' }}>
           Average GPA over time by Instructor
         </Title>
-        <BarChart
-          xAxisLabel="Term"
-          yAxisLabel="Average GPA"
-          h={300}
-          data={courseChartData}
-          dataKey="term"
-          series={getAllInstructors(courseChartData).map((instructor, index) => ({
-            name: instructor,
-            color: `var(--mantine-color-${['indigo', 'blue', 'teal', 'cyan', 'green', 'yellow', 'orange', 'red'][index % 8]}-6)`,
-          }))}
-          tickLine="y"
-          yAxisProps={{ domain: [0, 4] }}
-          withLegend
-          orientation="horizontal"
-          tooltipAnimationDuration={200}
-          legendProps={{ verticalAlign: 'bottom', height: 80 }}
-        />
-      </div>
+        <div style={{ marginBottom: '150px' }}>
+          <LineChart
+            xAxisLabel="Term"
+            yAxisLabel="Average GPA"
+            h={600}
+            data={courseChartData}
+            dataKey="term"
+            series={getAllInstructors(courseChartData).map((instructor, index) => ({
+              name: instructor,
+              color: `var(--mantine-color-${['indigo', 'blue', 'teal', 'cyan', 'green', 'yellow', 'orange', 'red'][index % 8]}-6)`,
+            }))}
+            tickLine="y"
+            yAxisProps={{ domain: [2, 4] }}
+            withLegend
+            curveType="linear"
+            connectNulls
+            tooltipAnimationDuration={200}
+            legendProps={{ verticalAlign: 'bottom', height: 10, layout: 'vertical' }}
+          />
+        </div>
 
-      <Divider my="md" size={10} label="Student Grades" style={{ marginTop: '50px' }} />
-      <div style={{ display: 'flex', justifyContent: 'center' }}>
-        <PieChart
-          data={donutChartData}
-          size={300}
-          withLabels
-          withTooltip
-          labelsPosition="outside"
-          labelsType="percent"
-          strokeWidth={1}
-          tooltipDataSource="segment"
-        />
+        <Divider my="md" size={8} label="Grade Distribution" />
+        <div style={{ display: 'flex', justifyContent: 'center', marginTop: '20px', flexDirection: 'column', alignItems: 'center' }}>
+          <div style={{ 
+            width: '100%', 
+            height: '40px', 
+            display: 'flex',
+            borderRadius: '4px',
+            overflow: 'hidden'
+          }}>
+            {[
+              { grade: 'A', count: gradeCounts.a, color: 'var(--mantine-color-green-6)' },
+              { grade: 'B', count: gradeCounts.b, color: 'var(--mantine-color-blue-6)' },
+              { grade: 'C', count: gradeCounts.c, color: 'var(--mantine-color-yellow-6)' },
+              { grade: 'D', count: gradeCounts.d, color: 'var(--mantine-color-orange-6)' },
+              { grade: 'F', count: gradeCounts.f, color: 'var(--mantine-color-red-6)' },
+              { grade: 'Q', count: gradeCounts.q, color: 'var(--mantine-color-gray-6)' },
+              { grade: 'I', count: gradeCounts.i, color: 'var(--mantine-color-violet-6)' },
+              { grade: 'S', count: gradeCounts.s, color: 'var(--mantine-color-teal-6)' },
+              { grade: 'U', count: gradeCounts.u, color: 'var(--mantine-color-pink-6)' },
+              { grade: 'X', count: gradeCounts.x, color: 'var(--mantine-color-brown-6)' }
+            ].filter(grade => grade.count > 0)
+              .map(grade => {
+                const percentage = (grade.count / totalStudents) * 100;
+                return (
+                  <Tooltip 
+                    key={grade.grade} 
+                    label={`${grade.grade}: ${grade.count} (${percentage.toFixed(1)}%)`}
+                    transitionProps={{ transition: 'fade-up', duration: 300 }}
+                  >
+                    <div 
+                      style={{
+                        width: `${percentage}%`,
+                        backgroundColor: grade.color,
+                        transition: 'width 0.3s ease',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: 'white',
+                        fontSize: '14px',
+                        fontWeight: 'bold',
+                        textShadow: '1px 1px 2px rgba(0,0,0,0.5)'
+                      }}
+                    >
+                      {percentage > 3 ? grade.grade : ''}
+                    </div>
+                  </Tooltip>
+                );
+            })}
+          </div>
+          
+          <div style={{ marginTop: '20px', textAlign: 'center' }}>
+            <Text>
+              <span style={{ color: 'var(--mantine-color-green-6)' }}>A: {gradeCounts.a}</span> | 
+              <span style={{ color: 'var(--mantine-color-blue-6)' }}>B: {gradeCounts.b}</span> | 
+              <span style={{ color: 'var(--mantine-color-yellow-6)' }}>C: {gradeCounts.c}</span> | 
+              <span style={{ color: 'var(--mantine-color-orange-6)' }}>D: {gradeCounts.d}</span> | 
+              <span style={{ color: 'var(--mantine-color-red-6)' }}>F: {gradeCounts.f}</span> | 
+              <span style={{ color: 'var(--mantine-color-gray-6)' }}>Q: {gradeCounts.q}</span> | 
+              <span style={{ color: 'var(--mantine-color-violet-6)' }}>I: {gradeCounts.i}</span> | 
+              <span style={{ color: 'var(--mantine-color-teal-6)' }}>S: {gradeCounts.s}</span> | 
+              <span style={{ color: 'var(--mantine-color-pink-6)' }}>U: {gradeCounts.u}</span> | 
+              <span style={{ color: 'var(--mantine-color-brown-6)' }}>X: {gradeCounts.x}</span>
+            </Text>
+          </div>
+        </div>
       </div>
 
       <DataTable
         columns={[
-          { accessor: 'term', title: 'Term', sortable: true },
-          { accessor: 'section', title: 'Section', sortable: true },
-          { accessor: 'instructorName', title: 'Instructor', sortable: true },
-          { accessor: 'totalStudents', title: '# Enrolled', sortable: true },
-          { accessor: 'a', title: 'A', sortable: true },
-          { accessor: 'b', title: 'B', sortable: true },
-          { accessor: 'c', title: 'C', sortable: true },
-          { accessor: 'd', title: 'D', sortable: true },
-          { accessor: 'f', title: 'F', sortable: true },
-          { accessor: 'droppedWithdrawn', title: 'Q' },
-          { accessor: 'incomplete', title: 'I', sortable: true },
-          { accessor: 'satisfactory', title: 'S', sortable: true },
-          { accessor: 'unsatisfactory', title: 'U', sortable: true },
-          { accessor: 'noGrade', title: 'X', sortable: true },
-          { accessor: 'averageGPA', title: 'Average GPA', sortable: true },
+          { 
+            accessor: 'term', 
+            title: (
+              <Tooltip 
+                label="Academic Semester"
+                transitionProps={{ transition: 'fade-up', duration: 300 }}
+              >
+                <span>Term</span>
+              </Tooltip>
+            ),
+            sortable: true 
+          },
+          { 
+            accessor: 'section',
+            title: (
+              <Tooltip 
+                label="Course Section Number"
+                transitionProps={{ transition: 'fade-up', duration: 300 }}
+              >
+                <span>Section</span>
+              </Tooltip>
+            ), 
+            sortable: true 
+          },
+          { 
+            accessor: 'instructorname',
+            title: (
+              <Tooltip 
+                label="Professor Teaching the Section"
+                transitionProps={{ transition: 'fade-up', duration: 300 }}
+              >
+                <span>Instructor</span>
+              </Tooltip>
+            ), 
+            sortable: true 
+          },
+          { 
+            accessor: 'totalstudents',
+            title: (
+              <Tooltip 
+                label="Students Enrolled"
+                transitionProps={{ transition: 'fade-up', duration: 300 }}
+              >
+                <span># Enrolled</span>
+              </Tooltip>
+            ), 
+            sortable: true 
+          },
+          { 
+            accessor: 'a', 
+            title: (
+              <Tooltip 
+                label="A Grades"
+                transitionProps={{ transition: 'fade-up', duration: 300 }}
+              >
+                <span>A</span>
+              </Tooltip>
+            ), 
+            sortable: true 
+          },
+          { 
+            accessor: 'b', 
+            title: (
+              <Tooltip 
+                label="B Grades"
+                transitionProps={{ transition: 'fade-up', duration: 300 }}
+              >
+                <span>B</span>
+              </Tooltip>
+            ), 
+            sortable: true 
+          },
+          { 
+            accessor: 'c', 
+            title: (
+              <Tooltip 
+                label="C Grades"
+                transitionProps={{ transition: 'fade-up', duration: 300 }}
+              >
+                <span>C</span>
+              </Tooltip>
+            ), 
+            sortable: true 
+          },
+          { 
+            accessor: 'd', 
+            title: (
+              <Tooltip 
+                label="D Grades"
+                transitionProps={{ transition: 'fade-up', duration: 300 }}
+              >
+                <span>D</span>
+              </Tooltip>
+            ), 
+            sortable: true 
+          },
+          { 
+            accessor: 'f', 
+            title: (
+              <Tooltip 
+                label="F Grades"
+                transitionProps={{ transition: 'fade-up', duration: 300 }}
+              >
+                <span>F</span>
+              </Tooltip>
+            ), 
+            sortable: true 
+          },
+          { 
+            accessor: 'q', 
+            title: (
+              <Tooltip 
+                label="Drops/Withdrawals"
+                transitionProps={{ transition: 'fade-up', duration: 300 }}
+              >
+                <span>Q</span>
+              </Tooltip>
+            ), 
+            sortable: true 
+          },
+          { 
+            accessor: 'i', 
+            title: (
+              <Tooltip 
+                label="Incomplete Grades"
+                transitionProps={{ transition: 'fade-up', duration: 300 }}
+              >
+                <span>I</span>
+              </Tooltip>
+            ), 
+            sortable: true 
+          },
+          { 
+            accessor: 's', 
+            title: (
+              <Tooltip 
+                label="Satisfactory Grades"
+                transitionProps={{ transition: 'fade-up', duration: 300 }}
+              >
+                <span>S</span>
+              </Tooltip>
+            ), 
+            sortable: true 
+          },
+          { 
+            accessor: 'u', 
+            title: (
+              <Tooltip 
+                label="Unsatisfactory Grades"
+                transitionProps={{ transition: 'fade-up', duration: 300 }}
+              >
+                <span>U</span>
+              </Tooltip>
+            ), 
+            sortable: true 
+          },
+          { 
+            accessor: 'x', 
+            title: (
+              <Tooltip 
+                label="No Grades Assigned"
+                transitionProps={{ transition: 'fade-up', duration: 300 }}
+              >
+                <span>X</span>
+              </Tooltip>
+            ), 
+            sortable: true 
+          },
+          { 
+            accessor: 'averagegpa', 
+            title: (
+              <Tooltip 
+                label="Average GPA for the Section"
+                transitionProps={{ transition: 'fade-up', duration: 300 }}
+              >
+                <span>Average GPA</span>
+              </Tooltip>
+            ), 
+            sortable: true 
+          },
         ]}
         sortStatus={sortStatus}
         onSortStatusChange={setSortStatus}

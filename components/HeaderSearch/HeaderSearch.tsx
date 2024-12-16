@@ -148,7 +148,7 @@ export function HeaderSearch() {
               items: instructorNames,
             },
           ]}
-          limit={5}
+          limit={4}
           maxDropdownHeight={500}
           visibleFrom="xs"
           comboboxProps={{ transitionProps: { transition: 'pop', duration: 200 } }}
