@@ -357,7 +357,7 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
           <Badge color="red" size="lg">{dropWithdrawRate}% D/W</Badge>
         </Tooltip>
 
-        {/* Add course description here */}
+
         <Text mt="md" style={{ whiteSpace: 'pre-wrap' }}>
           {courseData.length > 0 ? courseData[0].coursedescription : ''}
         </Text>

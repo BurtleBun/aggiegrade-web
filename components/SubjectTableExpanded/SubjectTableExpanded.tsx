@@ -105,7 +105,7 @@ export function SubjectTableExpanded({ selectedQuery }: SubjectTableExpandedProp
       </Title>
 
       <LineChart
-        h="100vh"
+        h="70vh"
         w="100%"
         data={courseChartData}
         dataKey="term"
@@ -127,7 +127,7 @@ export function SubjectTableExpanded({ selectedQuery }: SubjectTableExpandedProp
           height: 300,
           wrapperStyle: { 
             paddingBottom: '20px',
-            maxHeight: '300px',
+            maxHeight: '100px',
             display: 'flex',
             flexWrap: 'wrap',
             justifyContent: 'center'

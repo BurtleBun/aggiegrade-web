@@ -17,8 +17,8 @@ interface SubjectAndCourse {
 const links = [
   { link: '/', label: 'Home' },
   { link: '/random', label: 'Random' },
+  { link: '/about', label: 'About' },
   { link: '/changelog', label: 'Changelog' },
-  // { link: '/', label: 'About' },
 ];
 
 export function HeaderSearch() {
@@ -150,7 +150,6 @@ export function HeaderSearch() {
           ]}
           limit={4}
           maxDropdownHeight={500}
-          visibleFrom="xs"
           comboboxProps={{ transitionProps: { transition: 'pop', duration: 200 } }}
           onOptionSubmit={(item) => {
             // Determine if the selected item is an instructor or a course

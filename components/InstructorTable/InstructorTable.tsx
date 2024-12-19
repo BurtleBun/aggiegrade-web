@@ -1,24 +1,28 @@
 'use client';
-import { Table, Loader, Text, Container, Title, Divider, Tooltip, Badge } from '@mantine/core';
-import { BarChart, DonutChart, PieChart } from '@mantine/charts';
+import { Table, Loader, Text, Container, Title, Divider, Tooltip, Badge, Affix, Button, Transition } from '@mantine/core';
+import { BarChart, LineChart } from '@mantine/charts';
 import { useEffect, useState, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
 import '@mantine/charts/styles.css';
 import { DataTable, type DataTableSortStatus } from 'mantine-datatable';
 import sortBy from 'lodash/sortBy';
+import { IconArrowUp, IconSearch } from '@tabler/icons-react';
+import { useWindowScroll } from '@mantine/hooks';
+import { rem } from '@mantine/core';
+import Link from 'next/link';
 
 interface InstructorTableProps {
   selectedInstructor: string | null;
 }
 
 // Define the data structure for each row
-interface InstructorSectionData {
+interface InstructorSectionData extends Record<string, unknown> {
   semester: string;
   year: string;
   subject: string;
   course: string;
   section: string;
-  departmentName: string;
+  courseTitle: string;
   totalStudents: number;
   a: number;
   b: number;
@@ -43,57 +47,96 @@ export function InstructorTable({ selectedInstructor }: InstructorTableProps) {
     columnAccessor: 'term',
     direction: 'asc',
   });
-  const [sortedRows, setSortedRows] = useState<any[]>([]); // Added state for sortedRows
+  const [sortedRows, setSortedRows] = useState<any[]>([]);
+  const [hoveredCourse, setHoveredCourse] = useState<string | null>(null);
+  const [scroll, scrollTo] = useWindowScroll();
+  const PAGE_SIZES = [10, 25, 50, 100];
+  const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
+  const [page, setPage] = useState(1);
+  const [currentLegendPage, setCurrentLegendPage] = useState(1);
+  const INSTRUCTORS_PER_PAGE = 30;
+
+  const sortTerms = (a: string, b: string) => {
+    const [aSemester, aYear] = a.split(' ');
+    const [bSemester, bYear] = b.split(' ');
+
+    if (aYear !== bYear) {
+      return parseInt(aYear) - parseInt(bYear);
+    }
+
+    const semesterOrder = { SPRING: 0, SUMMER: 1, FALL: 2 };
+    return semesterOrder[aSemester as keyof typeof semesterOrder] - semesterOrder[bSemester as keyof typeof semesterOrder];
+  };
 
   const processChartData = useCallback((data: InstructorSectionData[]) => {
-    const termCourseMap = new Map<string, Map<string, { totalGPA: number; count: number }>>();
+    const termMap = new Map<string, { [course: string]: number[] }>();
 
+    // Group all GPAs by term and course
     data.forEach((item) => {
       const term = `${item.semester.toUpperCase()} ${item.year}`;
       const course = `${item.subject} ${item.course}`;
       
-      if (!termCourseMap.has(term)) {
-        termCourseMap.set(term, new Map());
+      if (!termMap.has(term)) {
+        termMap.set(term, {});
       }
-      const courseMap = termCourseMap.get(term)!;
+      const termData = termMap.get(term)!;
       
-      if (!courseMap.has(course)) {
-        courseMap.set(course, { totalGPA: 0, count: 0 });
+      if (!termData[course]) {
+        termData[course] = [];
       }
-      const courseData = courseMap.get(course)!;
       
       if (!isNaN(item.averageGPA)) {
-        courseData.totalGPA += Number(item.averageGPA);
-        courseData.count++;
+        termData[course].push(item.averageGPA);
       }
-
     });
 
-    // console.log('Processed chart data:', Array.from(termCourseMap.entries())); // Debugging
-
-    return Array.from(termCourseMap.entries()).map(([term, courseMap]) => {
-      const chartItem: any = { term };
-      courseMap.forEach((data, course) => {
-        if (data.count > 0) {
-          chartItem[course] = Number((data.totalGPA / data.count).toFixed(2));
-        }
+    // Transform into Mantine's expected format
+    const chartData = Array.from(termMap.entries()).map(([term, courses]) => {
+      const result: { [key: string]: any } = { term };
+      
+      Object.entries(courses).forEach(([course, gpas]) => {
+        const avgGPA = gpas.reduce((sum, gpa) => sum + gpa, 0) / gpas.length;
+        result[course] = Number(avgGPA.toFixed(2));
       });
-      return chartItem;
+      
+      return result;
+    });
+
+    // Sort terms chronologically
+    return chartData.sort((a, b) => {
+      const [aSemester, aYear] = a.term.split(' ');
+      const [bSemester, bYear] = b.term.split(' ');
+
+      if (aYear !== bYear) {
+        return parseInt(aYear) - parseInt(bYear);
+      }
+
+      const semesterOrder = { SPRING: 0, SUMMER: 1, FALL: 2 };
+      return (
+        semesterOrder[aSemester as keyof typeof semesterOrder] -
+        semesterOrder[bSemester as keyof typeof semesterOrder]
+      );
     });
   }, []);
 
   useEffect(() => {
-    // Sort records based on sortStatus
-    const sortedRecords = sortBy(sectionsData, sortStatus.columnAccessor); // Updated to use sectionsData
-    setSortedRows(sortStatus.direction === 'desc' ? sortedRecords.reverse() : sortedRecords); // Updated to set sortedRows
-  }, [sortStatus, sectionsData]); // Updated dependency to sectionsData
+    const sorted = [...sectionsData];
+    if (sortStatus.columnAccessor === 'term') {
+      sorted.sort((a, b) => {
+        const termA = `${a.semester} ${a.year}`;
+        const termB = `${b.semester} ${b.year}`;
+        return sortTerms(termA, termB);
+      });
+    }
+    setSortedRows(sortStatus.direction === 'desc' ? sorted.reverse() : sorted);
+  }, [sortStatus, sectionsData]);
 
   useEffect(() => {
     if (instructorName) {
       const fetchSectionsData = async () => {
         try {
           const response = await fetch(
-            `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/instructor-sections?instructorName=${encodeURIComponent(
+            `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/instructor-detailed-sections?instructor=${encodeURIComponent(
               instructorName
             )}`
           );
@@ -103,12 +146,12 @@ export function InstructorTable({ selectedInstructor }: InstructorTableProps) {
           const data = await response.json();
 
           const processedData: InstructorSectionData[] = data.map((item: any) => ({
-            semester: item.Semester,
-            year: item.Year,
-            subject: item.Subject,
-            course: item.Course,
+            semester: item.Term.split(' ')[0],
+            year: item.Term.split(' ')[1],
+            subject: item.SubjectCode,
+            course: item.CourseNumber,
             section: item.Section || 'N/A',
-            departmentName: item.DepartmentName || 'Unknown',
+            courseTitle: item.CourseTitle || 'Unknown',
             totalStudents: item.TotalStudents || 0,
             a: item.A || 0,
             b: item.B || 0,
@@ -212,30 +255,10 @@ export function InstructorTable({ selectedInstructor }: InstructorTableProps) {
     { a: 0, b: 0, c: 0, d: 0, f: 0, q: 0, i: 0, s: 0, u: 0, x: 0 }
   );
 
-  const donutChartData = [
-    { name: 'A', value: gradeCounts.a, color: 'green' },
-    { name: 'B', value: gradeCounts.b, color: 'blue' },
-    { name: 'C', value: gradeCounts.c, color: 'yellow' },
-    { name: 'D', value: gradeCounts.d, color: 'orange' },
-    { name: 'F', value: gradeCounts.f, color: 'red' },
-    { name: 'Dropped/Withdrawn', value: gradeCounts.q, color: 'gray' },
-    { name: 'Incomplete', value: gradeCounts.i, color: 'purple' },
-    { name: 'Satisfactory', value: gradeCounts.s, color: 'teal' },
-    { name: 'Unsatisfactory', value: gradeCounts.u, color: 'pink' },
-    { name: 'No Grade', value: gradeCounts.x, color: 'brown' },
-  ].filter(segment => segment.value > 0);
-
-  // Map sections data to rows, combining Semester + Year into "Term" and Subject + Course into "Course"
-  const rows = sectionsData.map((item, index) => {
-    const term = `${item.semester.toUpperCase()} ${item.year}`;
-    const course = `${item.subject} ${item.course}`;
-
-    return (
-      <Table.Tr key={index}>
-        <Table.Td>{term}</Table.Td><Table.Td>{course}</Table.Td><Table.Td>{item.section}</Table.Td><Table.Td>{item.departmentName}</Table.Td><Table.Td>{item.totalStudents}</Table.Td><Table.Td>{item.a}</Table.Td><Table.Td>{item.b}</Table.Td><Table.Td>{item.c}</Table.Td><Table.Td>{item.d}</Table.Td><Table.Td>{item.f}</Table.Td><Table.Td>{item.droppedWithdrawn}</Table.Td><Table.Td>{item.incomplete}</Table.Td><Table.Td>{item.satisfactory}</Table.Td><Table.Td>{item.unsatisfactory}</Table.Td><Table.Td>{item.noGrade}</Table.Td><Table.Td>{item.averageGPA}</Table.Td>
-      </Table.Tr>
-    );
-  });
+  const paginatedCourses = getAllCourses(instructorChartData).slice(
+    (currentLegendPage - 1) * INSTRUCTORS_PER_PAGE,
+    currentLegendPage * INSTRUCTORS_PER_PAGE
+  );
 
   return (
     <Container size="lg" style={{ padding: '0px', marginTop: '20px' }}>
@@ -243,14 +266,14 @@ export function InstructorTable({ selectedInstructor }: InstructorTableProps) {
         {instructorName}
       </Title>
 
-      {/* Display averages below title */}
+      {/* GPA and Drop/Withdraw Rate Badges */}
       <Tooltip
         label="Grade Point Average"
         position="bottom"
         offset={5}
         transitionProps={{ transition: 'fade-down', duration: 300 }}
       >
-        <Badge color="blue" style={{ marginRight: '10px' }}>
+        <Badge color="blue" size="lg" style={{ marginRight: '10px' }}>
           {averageGPA} GPA
         </Badge>
       </Tooltip>
@@ -260,7 +283,7 @@ export function InstructorTable({ selectedInstructor }: InstructorTableProps) {
         offset={5}
         transitionProps={{ transition: 'fade-down', duration: 300 }}
       >
-        <Badge color="red">{dropWithdrawRate}% D/W</Badge>
+        <Badge color="red" size="lg">{dropWithdrawRate}% D/W</Badge>
       </Tooltip>
 
       <Divider my="md" size={8} label="Basic Information" />
@@ -273,178 +296,230 @@ export function InstructorTable({ selectedInstructor }: InstructorTableProps) {
       </div>
 
       <Divider my="md" size={8} label="Data" />
-      <div>
-        <Title order={4} style={{ marginBottom: '20px' }}>Average GPA over time by Course</Title>
-        <BarChart
-          h={300}
-          data={instructorChartData}
-          dataKey="term"
-          series={
-            getAllCourses(instructorChartData).map((course, index) => ({
-              name: course,
-              color: `var(--mantine-color-${['indigo', 'blue', 'teal', 'cyan', 'green', 'yellow', 'orange', 'red'][index % 8]}-6)`,
-            }))
-          }
-          tickLine="y"
-          yAxisProps={{ domain: [0, 4] }}
-          withLegend
-          orientation="horizontal"
-          tooltipAnimationDuration={200}
-          legendProps={{ verticalAlign: 'bottom', height: 80 }}
-          xAxisLabel="Term"
-          yAxisLabel="GPA"
-        />
+      <Title order={4} style={{ marginBottom: '20px' }}>
+        Average GPA over time by Instructor
+      </Title>
+      <div style={{ marginBottom: '30px' }}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
+          <div style={{ flex: 1 }}>
+            <LineChart
+              h={400}
+              data={instructorChartData}
+              dataKey="term"
+              xAxisLabel="Term"
+              yAxisLabel="Average GPA"
+              series={paginatedCourses.map((course, index) => ({
+                name: course,
+                color: `var(--mantine-color-${['indigo', 'blue', 'teal', 'cyan', 'green', 'yellow', 'orange', 'red'][index % 8]}-6)`,
+                opacity: hoveredCourse ? (hoveredCourse === course ? 1 : 0.2) : 1
+              }))}
+              tickLine="xy"
+              yAxisProps={{ domain: [2, 4] }}
+              withLegend
+              curveType="linear"
+              connectNulls
+              tooltipAnimationDuration={200}
+              legendProps={{
+                verticalAlign: 'bottom',
+                height: 100,
+                wrapperStyle: { 
+                  paddingBottom: '20px',
+                  maxHeight: '150px',
+                  overflowY: 'auto',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  justifyContent: 'center'
+                }
+              }}
+            />
+          </div>
+          
+          <Tooltip 
+            label="View full chart"
+            position="left"
+            transitionProps={{ transition: 'fade-right', duration: 300 }}
+          >
+            <Link 
+              href={`/instructor-chart/${encodeURIComponent(instructorName || '')}`}
+              style={{
+                backgroundColor: 'var(--mantine-color-blue-6)',
+                padding: '8px',
+                borderRadius: '50%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                color: 'white',
+                height: 'fit-content',
+                transition: 'transform 0.2s ease'
+              }}
+            >
+              <IconSearch size={20} />
+            </Link>
+          </Tooltip>
+        </div>
+        
+        {/* Add pagination controls */}
+        <div style={{ 
+          display: 'flex',
+          justifyContent: 'center',
+          gap: '10px',
+          marginBottom: '50px',
+          marginTop: '-10px'
+        }}>
+          <Button
+            size="xs"
+            variant="light"
+            disabled={currentLegendPage === 1}
+            onClick={() => setCurrentLegendPage(prev => Math.max(1, prev - 1))}
+          >
+            Previous
+          </Button>
+          <Text size="sm" style={{ alignSelf: 'center' }}>
+            Page {currentLegendPage} of {Math.ceil(getAllCourses(instructorChartData).length / INSTRUCTORS_PER_PAGE)}
+          </Text>
+          <Button
+            size="xs"
+            variant="light"
+            disabled={currentLegendPage >= Math.ceil(getAllCourses(instructorChartData).length / INSTRUCTORS_PER_PAGE)}
+            onClick={() => setCurrentLegendPage(prev => prev + 1)}
+          >
+            Next
+          </Button>
+        </div>
       </div>
 
-      <Divider my="md" size={10} label="Student Grades" style={{ marginTop: '50px' }} />
-      <div style={{ display: 'flex', justifyContent: 'center' }}>
-        <PieChart
-          data={donutChartData}
-          size={300}
-          withLabels
-          withTooltip
-          labelsPosition="outside"
-          labelsType="percent"
-          strokeWidth={1}
-          tooltipDataSource='segment'
-        />
+      <Divider my="md" size={8} label="Grade Distribution" />
+      <div style={{ 
+        width: '100%', 
+        height: '40px', 
+        display: 'flex',
+        borderRadius: '4px',
+        overflow: 'hidden'
+      }}>
+        {[
+          { grade: 'A', count: gradeCounts.a, color: 'var(--mantine-color-green-6)' },
+          { grade: 'B', count: gradeCounts.b, color: 'var(--mantine-color-blue-6)' },
+          { grade: 'C', count: gradeCounts.c, color: 'var(--mantine-color-yellow-6)' },
+          { grade: 'D', count: gradeCounts.d, color: 'var(--mantine-color-orange-6)' },
+          { grade: 'F', count: gradeCounts.f, color: 'var(--mantine-color-red-6)' },
+          { grade: 'Q', count: gradeCounts.q, color: 'var(--mantine-color-gray-6)' },
+          { grade: 'I', count: gradeCounts.i, color: 'var(--mantine-color-violet-6)' },
+          { grade: 'S', count: gradeCounts.s, color: 'var(--mantine-color-teal-6)' },
+          { grade: 'U', count: gradeCounts.u, color: 'var(--mantine-color-pink-6)' },
+          { grade: 'X', count: gradeCounts.x, color: 'var(--mantine-color-white)' }
+        ].filter(grade => grade.count > 0)
+          .map(grade => {
+            const percentage = (grade.count / totalStudents) * 100;
+            return (
+              <Tooltip 
+                key={grade.grade} 
+                label={`${grade.grade}: ${grade.count} (${percentage.toFixed(1)}%)`}
+                transitionProps={{ transition: 'fade-up', duration: 300 }}
+              >
+                <div 
+                  style={{
+                    width: `${percentage}%`,
+                    backgroundColor: grade.color,
+                    transition: 'width 0.3s ease',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: 'white',
+                    fontSize: '14px',
+                    fontWeight: 'bold',
+                    textShadow: '1px 1px 2px rgba(0,0,0,0.5)'
+                  }}
+                >
+                  {percentage > 3 ? grade.grade : ''}
+                </div>
+              </Tooltip>
+            );
+          })}
       </div>
 
-      {/* <Table
-        striped
-        highlightOnHover
-        withTableBorder
-        verticalSpacing="md"
-        withColumnBorders
-        stickyHeader
-        stickyHeaderOffset={69}
-        style={{ maxWidth: '100%', overflowX: 'auto', marginTop: '20px' }}
-        className="custom-table"
-      >
-        <Table.Thead>
-          <Table.Tr>
-            <Table.Th>Term</Table.Th>
-            <Table.Th>Course</Table.Th>
-            <Table.Th>Section</Table.Th>
-            <Table.Th>Department</Table.Th>
-            <Tooltip
-              label="Total number of students who have been enrolled in this course"
-              transitionProps={{ transition: 'scale-y', duration: 300 }}
-            >
-              <Table.Th># Enrolled</Table.Th>
-            </Tooltip>
-            <Tooltip
-              label="Number of A's given for this section"
-              transitionProps={{ transition: 'scale-y', duration: 300 }}
-            >
-              <Table.Th>A</Table.Th>
-            </Tooltip>
-            <Tooltip
-              label="Number of B's given for this section"
-              transitionProps={{ transition: 'scale-y', duration: 300 }}
-            >
-              <Table.Th>B</Table.Th>
-            </Tooltip>
-            <Tooltip
-              label="Number of C's given for this section"
-              transitionProps={{ transition: 'scale-y', duration: 300 }}
-            >
-              <Table.Th>C</Table.Th>
-            </Tooltip>
-            <Tooltip
-              label="Number of D's given for this section"
-              transitionProps={{ transition: 'scale-y', duration: 300 }}
-            >
-              <Table.Th>D</Table.Th>
-            </Tooltip>
-            <Tooltip
-              label="Number of F's given for this section"
-              transitionProps={{ transition: 'scale-y', duration: 300 }}
-            >
-              <Table.Th>F</Table.Th>
-            </Tooltip>
-            <Tooltip
-              label="Dropped/Withdrawn"
-              transitionProps={{ transition: 'scale-y', duration: 300 }}
-            >
-              <Table.Th>Q</Table.Th>
-            </Tooltip>
-            <Tooltip label="Incomplete" transitionProps={{ transition: 'scale-y', duration: 300 }}>
-              <Table.Th>I</Table.Th>
-            </Tooltip>
-            <Tooltip
-              label="Satisfactory"
-              transitionProps={{ transition: 'scale-y', duration: 300 }}
-            >
-              <Table.Th>S</Table.Th>
-            </Tooltip>
-            <Tooltip
-              label="Unsatisfactory"
-              transitionProps={{ transition: 'scale-y', duration: 300 }}
-            >
-              <Table.Th>U</Table.Th>
-            </Tooltip>
-            <Tooltip label="No Grade" transitionProps={{ transition: 'scale-y', duration: 300 }}>
-              <Table.Th>X</Table.Th>
-            </Tooltip>
-            <Tooltip
-              label="Grade Point Average for this section"
-              transitionProps={{ transition: 'scale-y', duration: 300 }}
-            >
-              <Table.Th>Average GPA</Table.Th>
-            </Tooltip>
-          </Table.Tr>
-        </Table.Thead>
-        <Table.Tbody>{rows}</Table.Tbody>
-      </Table> */}
+      <div style={{ marginBottom: '20px', marginTop: '10px', textAlign: 'center', fontWeight: 'bold' }}>
+        <Text>
+          <span style={{ color: 'var(--mantine-color-green-6)', fontWeight: 'bold' }}>A: {gradeCounts.a}</span>&nbsp;|&nbsp;
+          <span style={{ color: 'var(--mantine-color-blue-6)', fontWeight: 'bold' }}>B: {gradeCounts.b}</span>&nbsp;|&nbsp;
+          <span style={{ color: 'var(--mantine-color-yellow-6)', fontWeight: 'bold' }}>C: {gradeCounts.c}</span>&nbsp;|&nbsp;
+          <span style={{ color: 'var(--mantine-color-orange-6)', fontWeight: 'bold' }}>D: {gradeCounts.d}</span>&nbsp;|&nbsp;
+          <span style={{ color: 'var(--mantine-color-red-6)', fontWeight: 'bold' }}>F: {gradeCounts.f}</span>&nbsp;|&nbsp;
+          <span style={{ color: 'var(--mantine-color-gray-6)', fontWeight: 'bold' }}>Drop/Withdraw: {gradeCounts.q}</span>&nbsp;|&nbsp;
+          <span style={{ color: 'var(--mantine-color-violet-6)', fontWeight: 'bold' }}>Incomplete: {gradeCounts.i}</span>&nbsp;|&nbsp;
+          <span style={{ color: 'var(--mantine-color-teal-6)', fontWeight: 'bold' }}>Satisfactory: {gradeCounts.s}</span>&nbsp;|&nbsp;
+          <span style={{ color: 'var(--mantine-color-pink-6)', fontWeight: 'bold' }}>Unsatisfactory: {gradeCounts.u}</span>&nbsp;|&nbsp;
+          <span style={{ color: 'var(--mantine-color-white)', fontWeight: 'bold' }}>No Grade: {gradeCounts.x}</span>
+        </Text>
+      </div>
 
-<DataTable
+
+      {/* Paginated DataTable */}
+      <DataTable
         columns={[
-          { accessor: 'term', title: 'Term', sortable: true },
-          { accessor: 'course', title: 'Course', sortable: true }, // Updated to show course
+          { 
+            accessor: 'term',
+            title: (
+              <Tooltip 
+                label="Academic Semester"
+                transitionProps={{ transition: 'fade-up', duration: 300 }}
+              >
+                <span>Term</span>
+              </Tooltip>
+            ),
+            render: (record) => `${record.semester} ${record.year}`,
+            sortable: true 
+          },
+          { accessor: 'course', title: 'Course', sortable: true },
           { accessor: 'section', title: 'Section', sortable: true },
-          { accessor: 'departmentName', title: 'Department', sortable: true }, // Updated to show department
+          { accessor: 'courseTitle', title: 'Course Title', sortable: true },
           { accessor: 'totalStudents', title: '# Enrolled', sortable: true },
           { accessor: 'a', title: 'A', sortable: true },
           { accessor: 'b', title: 'B', sortable: true },
           { accessor: 'c', title: 'C', sortable: true },
           { accessor: 'd', title: 'D', sortable: true },
           { accessor: 'f', title: 'F', sortable: true },
-          { accessor: 'droppedWithdrawn', title: 'Q' },
+          { accessor: 'droppedWithdrawn', title: 'Q', sortable: true },
           { accessor: 'incomplete', title: 'I', sortable: true },
           { accessor: 'satisfactory', title: 'S', sortable: true },
           { accessor: 'unsatisfactory', title: 'U', sortable: true },
           { accessor: 'noGrade', title: 'X', sortable: true },
           { accessor: 'averageGPA', title: 'Average GPA', sortable: true },
         ]}
-        records={sortedRows.map(item => ({ // Updated to use sortedRows
-          term: `${item.semester.toUpperCase()} ${item.year}`, // Combine semester and year
-          course: `${item.subject} ${item.course}`, // Combine subject and course
-          section: item.section,
-          departmentName: item.departmentName,
-          totalStudents: item.totalStudents,
-          a: item.a,
-          b: item.b,
-          c: item.c,
-          d: item.d,
-          f: item.f,
-          droppedWithdrawn: item.droppedWithdrawn,
-          incomplete: item.incomplete,
-          satisfactory: item.satisfactory,
-          unsatisfactory: item.unsatisfactory,
-          noGrade: item.noGrade,
-          averageGPA: item.averageGPA,
-        }))}
         sortStatus={sortStatus}
         onSortStatusChange={setSortStatus}
+        records={sortedRows.slice((page - 1) * pageSize, page * pageSize)}
         striped
         highlightOnHover
         withTableBorder
         withColumnBorders
         borderRadius="sm"
         verticalAlign="center"
+        totalRecords={sortedRows.length}
+        recordsPerPage={pageSize}
+        page={page}
+        onPageChange={setPage}
+        recordsPerPageOptions={PAGE_SIZES}
+        onRecordsPerPageChange={(ps) => {
+          setPageSize(ps);
+          setPage(1);
+        }}
       />
 
+      {/* Scroll to Top Button */}
+      <Affix position={{ bottom: rem(15), right: rem(25) }}>
+        <Transition transition="slide-up" mounted={scroll.y > 300}>
+          {(transitionStyles) => (
+            <Button
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              p="xs"
+              style={transitionStyles}
+            >
+              <IconArrowUp size={18} />
+            </Button>
+          )}
+        </Transition>
+      </Affix>
     </Container>
   );
 }

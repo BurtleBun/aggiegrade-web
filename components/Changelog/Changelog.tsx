@@ -14,7 +14,7 @@ export function Changelog() {
         <Timeline
           color="rgba(163, 29, 29, 1)"
           radius="lg"
-          active={11}
+          active={12}
           reverseActive
           bulletSize={23}
           className={classes.timeline}
@@ -23,7 +23,7 @@ export function Changelog() {
             lineVariant="dashed"
             title={
               <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-                <span style={{ fontSize: 'larger', fontWeight: 'bold' }}>Planned Features</span>
+                <span style={{ fontSize: 'larger', fontWeight: 'bold' }}>Planned Features & Notes</span>
                 <Text size="sm" c="dimmed">
                   {/* Date */}
                 </Text>
@@ -33,38 +33,76 @@ export function Changelog() {
           >
             <ul style={{ margin: 0, paddingLeft: '50px', paddingBottom: '15px' }}>
               <li>
-                <Text size="md">Database overhaul:</Text>
-              </li>
-              <ul>
-                <li>
-                  <Text size="md">
-                    Currently only has data from 2019-2024, with some sections missing. Currently
-                    waiting on response for open records request.
-                  </Text>
-                </li>
-                <li>
-                  <Text size="md">Issue with extracting data from PDF files causing errors within the dataset</Text>
-                </li>
-              </ul>
-              <li>
-                <Text size="md">Include a legend for pie chart in course/instructor pages</Text>
-              </li>
-              <li>
                 <Text size="md">
-                  Alter "Average GPA over time" graph to a line graph to better display trends
+                  <strong>Work on open-source</strong>: I plan to have most of this project open-sourced. However, I am on the fence about releasing everything because I am considering making an incentive for sponsors who want to donate to support the project. This project was all paid out of pocket, and any donations could help gain more data as well as improve the server.
                 </Text>
               </li>
               <li>
-                <Text size="md">Optimize API calls to improve performance</Text>
+                <Text size="md">
+                  <strong>Eliminate need for paginated course/instructor line chart</strong>: Due to how dynamic calculations of average GPA is made, the legend of the chart is not being formatted properly. This required a temporary solution of having a dedicated full view page of the chart for courses that have too many instructors/courses.
+                </Text>
               </li>
-              <ul>
-                <li>
-                  <Text size="md">
-                    Loading an instructor/course page makes an additional API call from TAMU's
-                    public course catalog API.
-                  </Text>
-                </li>
-              </ul>
+              <li>
+                <Text size="md">
+                  <strong>Mobile Responsiveness</strong>: I haven't had time to make the site usable on mobile devices, but hope to work on it in the future
+                </Text>
+              </li>
+              <li>
+                <Text size="md">
+                  <strong>Course/Instructor Catalog</strong>: Rather than just searching for an instructor/course, I plan on making a hub page where all available courses and instructors are listed for browsing.
+                </Text>
+              </li>
+            </ul>
+          </Timeline.Item>
+
+          <Timeline.Item
+            title={
+              <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                <span style={{ fontSize: 'larger', fontWeight: 'bold' }}>v1.1.0</span>
+                <Text size="sm" c="dimmed">
+                  December 19, 2024
+                </Text>
+              </div>
+            }
+            className={classes.timelineItem}
+          >
+            <ul style={{ margin: 0, paddingLeft: '50px', paddingBottom: '15px' }}>
+              <li>
+                <Text size="md">Data updated for courses from 2012 - Present</Text>
+              </li>
+              <li>
+                <Text size="md">Remastered database to fit updated data</Text>
+              </li>
+              <li>
+                <Text size="md">Replaced pie chart with a segmented color bar for course/instructor page</Text>
+              </li>
+              <li>
+                <Text size="md">Bar graph in course/instructor page now replaced with line chart for better visualization</Text>
+                <ul>
+                  <li>
+                    <Text size="md">For line charts that have too many instructors/courses, an option to view the full chart in its own page via clicking on magnifying glass icon was added.</Text>
+                  </li>
+                </ul>
+              </li>
+              <li>
+                <Text size="md">Optimized APIs</Text>
+                <ul>
+                  <li>
+                    <Text size="md">No longer scraping data from class catalog</Text>
+                  </li>
+                </ul>
+              </li>
+              <li>
+                <Text size="md">Added pagination functions to line chart and data table</Text>
+                <ul>
+                  <li>
+                    <Text size="md">Added view options for data table pagination</Text>
+                  </li>
+                </ul>
+              </li>
+              <li>
+                <Text size="md">Scroll back to top button included after scrolling down far enough</Text>
+              </li>
             </ul>
           </Timeline.Item>
 

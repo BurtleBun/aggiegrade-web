@@ -19,16 +19,12 @@ import Link from 'next/link';
 const mockdata = [
   {
     "title": "Data",
-    "description": "Courses and Instructors from 2019 to 2024 (excluding summer/fall 2024) are available. More data will be added in the future.",
+    "description": "Explore data sets of instructors and courses from 2012. View trends and compare statistics over historical academic information.",
     "icon": "",
   },
   {
     "title": "Updates",
-    "description": (
-      <>
-        Not every course is available for every term. Check out the latest updates to see what's available. Database is still in the early stages, but more courses will be added soon.
-      </>
-    ),
+    "description": "Check out all previous and upcoming features, bug fixes, and upcoming plans to improve functionality.",
     "icon": "",
   }
 ];
@@ -84,7 +80,7 @@ export function Welcome() {
           {features}
         </SimpleGrid>
         <Alert variant="filled" color="rgba(107, 20, 20, 1)" title="Disclaimer" icon={<IconInfoCircle />} style={{ marginTop: '20px' }}>
-          If a course description and title does not display, that means the course was not found on the A&M course catalog.
+          Course data are only for UNDERGRADUATE courses.
         </Alert>
       </Container>
     </>
