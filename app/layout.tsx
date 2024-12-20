@@ -26,6 +26,7 @@ export default function RootLayout({ children }: { children: any }) {
       <body>
         <MantineProvider theme={theme} defaultColorScheme="dark">
           {children}
+          <Analytics />
         </MantineProvider>
       </body>
     </html>
