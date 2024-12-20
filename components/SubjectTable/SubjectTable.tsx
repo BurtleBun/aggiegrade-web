@@ -71,7 +71,7 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
   const [scroll, scrollTo] = useWindowScroll();
 
   const [currentLegendPage, setCurrentLegendPage] = useState(1);
-  const INSTRUCTORS_PER_PAGE = 30;
+  const INSTRUCTORS_PER_PAGE = 25;
 
   const sortTerms = (a: string, b: string) => {
     const [aSemester, aYear] = a.split(' ');

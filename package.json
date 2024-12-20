@@ -37,6 +37,7 @@
     "@tiptap/extension-link": "^2.6.6",
     "@tiptap/react": "^2.6.6",
     "@tiptap/starter-kit": "^2.6.6",
+    "@vercel/analytics": "^1.4.1",
     "clsx": "^2.1.1",
     "dayjs": "^1.11.13",
     "embla-carousel-react": "^8.2.0",

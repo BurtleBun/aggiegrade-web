@@ -3,6 +3,7 @@ import 'mantine-datatable/styles.css';
 import React from 'react';
 import { MantineProvider, ColorSchemeScript } from '@mantine/core';
 import { theme } from '../theme';
+import { Analytics } from "@vercel/analytics/react"
 
 import './layout.css';
 
