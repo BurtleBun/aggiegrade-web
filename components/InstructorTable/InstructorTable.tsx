@@ -127,6 +127,14 @@ export function InstructorTable({ selectedInstructor }: InstructorTableProps) {
         const termB = `${b.semester} ${b.year}`;
         return sortTerms(termA, termB);
       });
+    } else if (sortStatus.columnAccessor === 'courseTitle') {
+      sorted.sort((a, b) => a.courseTitle.localeCompare(b.courseTitle));
+    } else {
+      sorted.sort((a, b) => {
+        const aValue = Number(a[sortStatus.columnAccessor as keyof InstructorSectionData]) || 0;
+        const bValue = Number(b[sortStatus.columnAccessor as keyof InstructorSectionData]) || 0;
+        return aValue - bValue;
+      });
     }
     setSortedRows(sortStatus.direction === 'desc' ? sorted.reverse() : sorted);
   }, [sortStatus, sectionsData]);

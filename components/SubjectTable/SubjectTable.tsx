@@ -92,8 +92,14 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
     const data = [...courseData];
     if (sortStatus.columnAccessor === 'term') {
       data.sort((a, b) => sortTerms(a.term, b.term));
+    } else if (sortStatus.columnAccessor === 'instructorname') {
+      data.sort((a, b) => a.instructorname.localeCompare(b.instructorname));
     } else {
-      sortBy(data, sortStatus.columnAccessor);
+      data.sort((a, b) => {
+        const aValue = Number(a[sortStatus.columnAccessor as keyof CourseData]) || 0;
+        const bValue = Number(b[sortStatus.columnAccessor as keyof CourseData]) || 0;
+        return aValue - bValue;
+      });
     }
     setRecords(sortStatus.direction === 'desc' ? data.reverse() : data);
   }, [sortStatus, courseData]);
