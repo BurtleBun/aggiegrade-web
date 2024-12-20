@@ -82,6 +82,9 @@ export function Changelog() {
                   <li>
                     <Text size="md">For line charts that have too many instructors/courses, an option to view the full chart in its own page via clicking on magnifying glass icon was added.</Text>
                   </li>
+                  <li>
+                    <Text size="md">Improved line chart tooltip with numeric sorting & color code</Text>
+                  </li>
                 </ul>
               </li>
               <li>
@@ -97,6 +100,9 @@ export function Changelog() {
                 <ul>
                   <li>
                     <Text size="md">Added view options for data table pagination</Text>
+                  </li>
+                  <li>
+                    <Text size="md">Added sorting logic for other data table columns</Text>
                   </li>
                 </ul>
               </li>

@@ -327,6 +327,42 @@ export function InstructorTable({ selectedInstructor }: InstructorTableProps) {
               curveType="linear"
               connectNulls
               tooltipAnimationDuration={200}
+              tooltipProps={{
+                content: ({ payload, label }) => {
+                  if (!payload || payload.length === 0) return null;
+                  
+                  // Sort payload by numeric value in descending order
+                  const sortedPayload = [...payload].sort((a, b) => {
+                    const aValue = a?.value ? Number(a.value) : -Infinity;
+                    const bValue = b?.value ? Number(b.value) : -Infinity;
+                    return bValue - aValue;
+                  }).filter(entry => entry.value !== null && entry.value !== undefined);
+                  
+                  return (
+                    <div style={{ 
+                      background: 'var(--mantine-color-body)', 
+                      padding: '6px',
+                      border: '1px solid var(--mantine-color-default-border)',
+                      borderRadius: '4px'
+                    }}>
+                      <div style={{ marginBottom: '4px' }}>{label}</div>
+                      {sortedPayload.map((entry, index) => (
+                        <div key={index} style={{ 
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '8px',
+                          color: entry.color 
+                        }}>
+                          <span>●</span>
+                          <span>
+                            {entry.name}: {Number(entry.value).toFixed(2)}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                }
+              }}
               legendProps={{
                 verticalAlign: 'bottom',
                 height: 100,

@@ -401,6 +401,40 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
                     curveType="linear"
                     connectNulls
                     tooltipAnimationDuration={200}
+                    tooltipProps={{
+                      content: ({ payload, label }) => {
+                        if (!payload || payload.length === 0) return null;
+                        
+                        // Sort payload by numeric value in descending order
+                        const sortedPayload = [...payload].sort((a, b) => {
+                          const aValue = typeof a.value === 'number' ? a.value : 0;
+                          const bValue = typeof b.value === 'number' ? b.value : 0;
+                          return bValue - aValue;
+                        });
+                        
+                        return (
+                          <div style={{ 
+                            background: 'var(--mantine-color-body)', 
+                            padding: '6px',
+                            border: '1px solid var(--mantine-color-default-border)',
+                            borderRadius: '4px'
+                          }}>
+                            <div style={{ marginBottom: '4px' }}>{label}</div>
+                            {sortedPayload.map((entry, index) => (
+                              <div key={index} style={{ 
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '8px',
+                                color: entry.color 
+                              }}>
+                                <span>●</span>
+                                <span>{entry.name}: {typeof entry.value === 'number' ? entry.value.toFixed(2) : 'N/A'}</span>
+                              </div>
+                            ))}
+                          </div>
+                        );
+                      }
+                    }}
                     legendProps={{
                       verticalAlign: 'bottom',
                       height: 100,
