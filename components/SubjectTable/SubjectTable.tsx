@@ -7,9 +7,10 @@ import parse, { domToReact } from 'html-react-parser';
 import '@mantine/charts/styles.css';
 import { DataTable, type DataTableSortStatus } from 'mantine-datatable';
 import sortBy from 'lodash/sortBy';
-import { IconArrowUp, IconSearch } from '@tabler/icons-react';
+import { IconArrowUp } from '@tabler/icons-react';
 import { useWindowScroll } from '@mantine/hooks';
-import Link from 'next/link';
+import { GpaTrendChart } from '../GpaTrendChart/GpaTrendChart';
+import classes from './SubjectTable.module.css';
 
 interface SubjectTableProps {
   selectedQuery: string | null;
@@ -69,9 +70,6 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
   const [page, setPage] = useState(1);
 
   const [scroll, scrollTo] = useWindowScroll();
-
-  const [currentLegendPage, setCurrentLegendPage] = useState(1);
-  const INSTRUCTORS_PER_PAGE = 25;
 
   const sortTerms = (a: string, b: string) => {
     const [aSemester, aYear] = a.split(' ');
@@ -268,9 +266,9 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
 
   if (loading) {
     return (
-      <div>
+      <div className={classes.loaderContainer}>
         <Loader size="lg" />
-        <Text>Loading course data...</Text>
+        <Text className={classes.loadingText}>Loading course data...</Text>
       </div>
     );
   }
@@ -329,12 +327,6 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
     </Table.Tr>
   ));
 
-  const allInstructors = getAllInstructors(courseChartData);
-  const paginatedInstructors = allInstructors.slice(
-    (currentLegendPage - 1) * INSTRUCTORS_PER_PAGE,
-    currentLegendPage * INSTRUCTORS_PER_PAGE
-  );
-
   return (
     // Displaying Section Title
     <Container size="lg" style={{ marginTop: '20px' }}>
@@ -382,125 +374,8 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
             <Title order={4} style={{ marginBottom: '20px' }}>
               Average GPA over time by Instructor
             </Title>
-            <div style={{ marginBottom: '30px' }}>
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                <div style={{ flex: 1 }}>
-                  <LineChart
-                    xAxisLabel="Term"
-                    yAxisLabel="Average GPA"
-                    h={400}
-                    data={courseChartData}
-                    dataKey="term"
-                    series={paginatedInstructors.map((instructor, index) => ({
-                      name: instructor,
-                      color: `var(--mantine-color-${['indigo', 'blue', 'teal', 'cyan', 'green', 'yellow', 'orange', 'red'][index % 8]}-6)`,
-                    }))}
-                    tickLine="xy"
-                    yAxisProps={{ domain: [2, 4] }}
-                    withLegend
-                    curveType="linear"
-                    connectNulls
-                    tooltipAnimationDuration={200}
-                    tooltipProps={{
-                      content: ({ payload, label }) => {
-                        if (!payload || payload.length === 0) return null;
-                        
-                        // Sort payload by numeric value in descending order
-                        const sortedPayload = [...payload].sort((a, b) => {
-                          const aValue = typeof a.value === 'number' ? a.value : 0;
-                          const bValue = typeof b.value === 'number' ? b.value : 0;
-                          return bValue - aValue;
-                        });
-                        
-                        return (
-                          <div style={{ 
-                            background: 'var(--mantine-color-body)', 
-                            padding: '6px',
-                            border: '1px solid var(--mantine-color-default-border)',
-                            borderRadius: '4px'
-                          }}>
-                            <div style={{ marginBottom: '4px' }}>{label}</div>
-                            {sortedPayload.map((entry, index) => (
-                              <div key={index} style={{ 
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '8px',
-                                color: entry.color 
-                              }}>
-                                <span>●</span>
-                                <span>{entry.name}: {typeof entry.value === 'number' ? entry.value.toFixed(2) : 'N/A'}</span>
-                              </div>
-                            ))}
-                          </div>
-                        );
-                      }
-                    }}
-                    legendProps={{
-                      verticalAlign: 'bottom',
-                      height: 100,
-                      wrapperStyle: { 
-                        paddingBottom: '20px',
-                        maxHeight: '150px',
-                        overflowY: 'auto',
-                        display: 'flex',
-                        flexWrap: 'wrap',
-                        justifyContent: 'center'
-                      }
-                    }}
-                  />
-                </div>
-                
-                <Tooltip 
-                  label="View full chart"
-                  position="left"
-                  transitionProps={{ transition: 'fade-right', duration: 300 }}
-                >
-                  <Link 
-                    href={`/course-chart/${query}`}
-                    style={{
-                      backgroundColor: 'var(--mantine-color-blue-6)',
-                      padding: '8px',
-                      borderRadius: '50%',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      cursor: 'pointer',
-                      color: 'white',
-                      height: 'fit-content',
-                      transition: 'transform 0.2s ease'
-                    }}
-                  >
-                    <IconSearch size={20} />
-                  </Link>
-                </Tooltip>
-              </div>
-              <div style={{ 
-                display: 'flex',
-                justifyContent: 'center',
-                gap: '10px',
-                marginBottom: '50px',
-                marginTop: '-10px'
-              }}>
-                <Button
-                  size="xs"
-                  variant="light"
-                  disabled={currentLegendPage === 1}
-                  onClick={() => setCurrentLegendPage(prev => Math.max(1, prev - 1))}
-                >
-                  Previous
-                </Button>
-                <Text size="sm" style={{ alignSelf: 'center' }}>
-                  Page {currentLegendPage} of {Math.ceil(allInstructors.length / INSTRUCTORS_PER_PAGE)}
-                </Text>
-                <Button
-                  size="xs"
-                  variant="light"
-                  disabled={currentLegendPage >= Math.ceil(allInstructors.length / INSTRUCTORS_PER_PAGE)}
-                  onClick={() => setCurrentLegendPage(prev => prev + 1)}
-                >
-                  Next
-                </Button>
-              </div>
+            <div style={{ marginBottom: '50px' }}>
+              <GpaTrendChart data={courseChartData} itemLabel="instructors" />
             </div>
           </div>
 
@@ -786,30 +661,6 @@ export function SubjectTable({ selectedQuery }: SubjectTableProps) {
           )}
         </Transition>
       </Affix>
-
-      <Link 
-        href={`/course-chart/${query}`} 
-        style={{ 
-          position: 'absolute', 
-          top: 10, 
-          right: 10, 
-          zIndex: 1,
-          // ... rest of the styles
-        }}
-        title="View full chart"
-      >
-      </Link>
     </Container>
   );
 }
-
-// Move this function outside of useCallback
-const getAllInstructors = (data: any[]) => {
-  const instructors = new Set<string>();
-  data.forEach((item) => {
-    Object.keys(item).forEach((key) => {
-      if (key !== 'term') instructors.add(key);
-    });
-  });
-  return Array.from(instructors);
-};

@@ -6,10 +6,11 @@ import { useSearchParams } from 'next/navigation';
 import '@mantine/charts/styles.css';
 import { DataTable, type DataTableSortStatus } from 'mantine-datatable';
 import sortBy from 'lodash/sortBy';
-import { IconArrowUp, IconSearch } from '@tabler/icons-react';
+import { IconArrowUp } from '@tabler/icons-react';
 import { useWindowScroll } from '@mantine/hooks';
 import { rem } from '@mantine/core';
-import Link from 'next/link';
+import { GpaTrendChart } from '../GpaTrendChart/GpaTrendChart';
+import classes from './InstructorTable.module.css';
 
 interface InstructorTableProps {
   selectedInstructor: string | null;
@@ -48,13 +49,10 @@ export function InstructorTable({ selectedInstructor }: InstructorTableProps) {
     direction: 'asc',
   });
   const [sortedRows, setSortedRows] = useState<any[]>([]);
-  const [hoveredCourse, setHoveredCourse] = useState<string | null>(null);
   const [scroll, scrollTo] = useWindowScroll();
   const PAGE_SIZES = [10, 25, 50, 100];
   const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
   const [page, setPage] = useState(1);
-  const [currentLegendPage, setCurrentLegendPage] = useState(1);
-  const INSTRUCTORS_PER_PAGE = 30;
 
   const sortTerms = (a: string, b: string) => {
     const [aSemester, aYear] = a.split(' ');
@@ -93,12 +91,12 @@ export function InstructorTable({ selectedInstructor }: InstructorTableProps) {
     // Transform into Mantine's expected format
     const chartData = Array.from(termMap.entries()).map(([term, courses]) => {
       const result: { [key: string]: any } = { term };
-      
+
       Object.entries(courses).forEach(([course, gpas]) => {
         const avgGPA = gpas.reduce((sum, gpa) => sum + gpa, 0) / gpas.length;
         result[course] = Number(avgGPA.toFixed(2));
       });
-      
+
       return result;
     });
 
@@ -193,22 +191,12 @@ export function InstructorTable({ selectedInstructor }: InstructorTableProps) {
 
   if (loading) {
     return (
-      <div>
+      <div className={classes.loaderContainer}>
         <Loader size="lg" />
-        <Text>Loading instructor sections...</Text>
+        <Text className={classes.loadingText}>Loading instructor sections...</Text>
       </div>
     );
   }
-
-  const getAllCourses = (data: any[]) => {
-    const courses = new Set<string>();
-    data.forEach(item => {
-      Object.keys(item).forEach(key => {
-        if (key !== 'term') courses.add(key);
-      });
-    });
-    return Array.from(courses);
-  };
 
   // Calculate average GPA and drop/withdraw rate
   const totalGPA = sectionsData.reduce((sum, item) => sum + item.averageGPA * item.totalStudents, 0);
@@ -263,11 +251,6 @@ export function InstructorTable({ selectedInstructor }: InstructorTableProps) {
     { a: 0, b: 0, c: 0, d: 0, f: 0, q: 0, i: 0, s: 0, u: 0, x: 0 }
   );
 
-  const paginatedCourses = getAllCourses(instructorChartData).slice(
-    (currentLegendPage - 1) * INSTRUCTORS_PER_PAGE,
-    currentLegendPage * INSTRUCTORS_PER_PAGE
-  );
-
   return (
     <Container size="lg" style={{ padding: '0px', marginTop: '20px' }}>
       <Title order={1} style={{ marginBottom: '5px' }}>
@@ -305,132 +288,10 @@ export function InstructorTable({ selectedInstructor }: InstructorTableProps) {
 
       <Divider my="md" size={8} label="Data" />
       <Title order={4} style={{ marginBottom: '20px' }}>
-        Average GPA over time by Instructor
+        Average GPA over time by Course
       </Title>
-      <div style={{ marginBottom: '30px' }}>
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-          <div style={{ flex: 1 }}>
-            <LineChart
-              h={400}
-              data={instructorChartData}
-              dataKey="term"
-              xAxisLabel="Term"
-              yAxisLabel="Average GPA"
-              series={paginatedCourses.map((course, index) => ({
-                name: course,
-                color: `var(--mantine-color-${['indigo', 'blue', 'teal', 'cyan', 'green', 'yellow', 'orange', 'red'][index % 8]}-6)`,
-                opacity: hoveredCourse ? (hoveredCourse === course ? 1 : 0.2) : 1
-              }))}
-              tickLine="xy"
-              yAxisProps={{ domain: [2, 4] }}
-              withLegend
-              curveType="linear"
-              connectNulls
-              tooltipAnimationDuration={200}
-              tooltipProps={{
-                content: ({ payload, label }) => {
-                  if (!payload || payload.length === 0) return null;
-                  
-                  // Sort payload by numeric value in descending order
-                  const sortedPayload = [...payload].sort((a, b) => {
-                    const aValue = a?.value ? Number(a.value) : -Infinity;
-                    const bValue = b?.value ? Number(b.value) : -Infinity;
-                    return bValue - aValue;
-                  }).filter(entry => entry.value !== null && entry.value !== undefined);
-                  
-                  return (
-                    <div style={{ 
-                      background: 'var(--mantine-color-body)', 
-                      padding: '6px',
-                      border: '1px solid var(--mantine-color-default-border)',
-                      borderRadius: '4px'
-                    }}>
-                      <div style={{ marginBottom: '4px' }}>{label}</div>
-                      {sortedPayload.map((entry, index) => (
-                        <div key={index} style={{ 
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '8px',
-                          color: entry.color 
-                        }}>
-                          <span>●</span>
-                          <span>
-                            {entry.name}: {Number(entry.value).toFixed(2)}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  );
-                }
-              }}
-              legendProps={{
-                verticalAlign: 'bottom',
-                height: 100,
-                wrapperStyle: { 
-                  paddingBottom: '20px',
-                  maxHeight: '150px',
-                  overflowY: 'auto',
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  justifyContent: 'center'
-                }
-              }}
-            />
-          </div>
-          
-          <Tooltip 
-            label="View full chart"
-            position="left"
-            transitionProps={{ transition: 'fade-right', duration: 300 }}
-          >
-            <Link 
-              href={`/instructor-chart/${encodeURIComponent(instructorName || '')}`}
-              style={{
-                backgroundColor: 'var(--mantine-color-blue-6)',
-                padding: '8px',
-                borderRadius: '50%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-                color: 'white',
-                height: 'fit-content',
-                transition: 'transform 0.2s ease'
-              }}
-            >
-              <IconSearch size={20} />
-            </Link>
-          </Tooltip>
-        </div>
-        
-        {/* Add pagination controls */}
-        <div style={{ 
-          display: 'flex',
-          justifyContent: 'center',
-          gap: '10px',
-          marginBottom: '50px',
-          marginTop: '-10px'
-        }}>
-          <Button
-            size="xs"
-            variant="light"
-            disabled={currentLegendPage === 1}
-            onClick={() => setCurrentLegendPage(prev => Math.max(1, prev - 1))}
-          >
-            Previous
-          </Button>
-          <Text size="sm" style={{ alignSelf: 'center' }}>
-            Page {currentLegendPage} of {Math.ceil(getAllCourses(instructorChartData).length / INSTRUCTORS_PER_PAGE)}
-          </Text>
-          <Button
-            size="xs"
-            variant="light"
-            disabled={currentLegendPage >= Math.ceil(getAllCourses(instructorChartData).length / INSTRUCTORS_PER_PAGE)}
-            onClick={() => setCurrentLegendPage(prev => prev + 1)}
-          >
-            Next
-          </Button>
-        </div>
+      <div style={{ marginBottom: '50px' }}>
+        <GpaTrendChart data={instructorChartData} itemLabel="courses" />
       </div>
 
       <Divider my="md" size={8} label="Grade Distribution" />

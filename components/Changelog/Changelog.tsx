@@ -39,11 +39,6 @@ export function Changelog() {
               </li>
               <li>
                 <Text size="md">
-                  <strong>Eliminate need for paginated course/instructor line chart</strong>: Due to how dynamic calculations of average GPA is made, the legend of the chart is not being formatted properly. This required a temporary solution of having a dedicated full view page of the chart for courses that have too many instructors/courses.
-                </Text>
-              </li>
-              <li>
-                <Text size="md">
                   <strong>Mobile Responsiveness</strong>: I haven't had time to make the site usable on mobile devices, but hope to work on it in the future
                 </Text>
               </li>
@@ -51,6 +46,32 @@ export function Changelog() {
                 <Text size="md">
                   <strong>Course/Instructor Catalog</strong>: Rather than just searching for an instructor/course, I plan on making a hub page where all available courses and instructors are listed for browsing.
                 </Text>
+              </li>
+            </ul>
+          </Timeline.Item>
+
+          <Timeline.Item
+            title={
+              <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                <span style={{ fontSize: 'larger', fontWeight: 'bold' }}>Unreleased</span>
+                <Text size="sm" c="dimmed">
+                  {/* Date */}
+                </Text>
+              </div>
+            }
+            className={classes.timelineItem}
+          >
+            <ul style={{ margin: 0, paddingLeft: '50px', paddingBottom: '15px' }}>
+              <li>
+                <Text size="md">Course/instructor line charts now show every instructor/course, and clicking names below the chart filters it to just those</Text>
+                <ul>
+                  <li>
+                    <Text size="md">Removed chart pagination and the separate full chart page</Text>
+                  </li>
+                </ul>
+              </li>
+              <li>
+                <Text size="md">Search bar data is now cached, so it no longer reloads on every page</Text>
               </li>
             </ul>
           </Timeline.Item>
