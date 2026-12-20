@@ -14,6 +14,66 @@ interface SubjectAndCourse {
   Course: string;
 }
 
+interface HeaderSearchData {
+  instructors: string[];
+  subjectAndCourses: string[];
+}
+
+const CACHE_KEY = 'headerSearchData';
+const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+
+// Shared across all HeaderSearch mounts so client-side navigation reuses one request
+let headerSearchDataPromise: Promise<HeaderSearchData> | null = null;
+
+function readCache(): HeaderSearchData | null {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (!raw) return null;
+    const { timestamp, data } = JSON.parse(raw);
+    if (Date.now() - timestamp > CACHE_TTL_MS) return null;
+    return data as HeaderSearchData;
+  } catch {
+    return null;
+  }
+}
+
+function writeCache(data: HeaderSearchData) {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ timestamp: Date.now(), data }));
+  } catch {
+    // Ignore storage errors (quota exceeded, private mode, etc.)
+  }
+}
+
+function getHeaderSearchData(): Promise<HeaderSearchData> {
+  if (headerSearchDataPromise) return headerSearchDataPromise;
+
+  const cached = readCache();
+  if (cached) {
+    headerSearchDataPromise = Promise.resolve(cached);
+    return headerSearchDataPromise;
+  }
+
+  headerSearchDataPromise = fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/header-search-data`)
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      return response.json();
+    })
+    .then((data: HeaderSearchData) => {
+      writeCache(data);
+      return data;
+    })
+    .catch((error) => {
+      // Allow a retry on the next mount instead of caching the failure
+      headerSearchDataPromise = null;
+      throw error;
+    });
+
+  return headerSearchDataPromise;
+}
+
 const links = [
   { link: '/', label: 'Home' },
   { link: '/random', label: 'Random' },
@@ -69,21 +129,21 @@ export function HeaderSearch() {
   ));
 
   useEffect(() => {
-    const fetchHeaderSearchData = async () => {
-      try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/header-search-data`);
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        const data = await response.json();
+    let cancelled = false;
+
+    getHeaderSearchData()
+      .then((data) => {
+        if (cancelled) return;
         setInstructorNames(data.instructors);
         setSubjectAndCourses(data.subjectAndCourses);
-      } catch (error) {
+      })
+      .catch((error) => {
         console.error('Failed to fetch header search data:', error);
-      }
-    };
+      });
 
-    fetchHeaderSearchData();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const drawerItems = links.map((link) => (

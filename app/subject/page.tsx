@@ -6,6 +6,7 @@ import { SubjectTable } from '../../components/SubjectTable/SubjectTable';
 import { HeaderSearch } from '../../components/HeaderSearch/HeaderSearch';
 import { Footer } from '../../components/Footer/Footer';
 import { useEffect, useState } from 'react';
+import { Center, Loader } from '@mantine/core';
 
 // Force this component to render on the client side
 const SubjectPage = () => {
@@ -24,7 +25,9 @@ const SubjectPage = () => {
         {query !== null ? (
           <SubjectTable selectedQuery={query} /> // Pass the query to SubjectTable
         ) : (
-          <div>Loading...</div>
+          <Center style={{ minHeight: '60vh' }}>
+            <Loader size="lg" />
+          </Center>
         )}
       </div>
       <Footer />
