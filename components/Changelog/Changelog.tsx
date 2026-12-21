@@ -14,7 +14,7 @@ export function Changelog() {
         <Timeline
           color="rgba(163, 29, 29, 1)"
           radius="lg"
-          active={12}
+          active={13}
           reverseActive
           bulletSize={23}
           className={classes.timeline}
@@ -34,17 +34,7 @@ export function Changelog() {
             <ul style={{ margin: 0, paddingLeft: '50px', paddingBottom: '15px' }}>
               <li>
                 <Text size="md">
-                  <strong>Work on open-source</strong>: I plan to have most of this project open-sourced. However, I am on the fence about releasing everything because I am considering making an incentive for sponsors who want to donate to support the project. This project was all paid out of pocket, and any donations could help gain more data as well as improve the server.
-                </Text>
-              </li>
-              <li>
-                <Text size="md">
                   <strong>Mobile Responsiveness</strong>: I haven't had time to make the site usable on mobile devices, but hope to work on it in the future
-                </Text>
-              </li>
-              <li>
-                <Text size="md">
-                  <strong>Course/Instructor Catalog</strong>: Rather than just searching for an instructor/course, I plan on making a hub page where all available courses and instructors are listed for browsing.
                 </Text>
               </li>
             </ul>
@@ -53,9 +43,9 @@ export function Changelog() {
           <Timeline.Item
             title={
               <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-                <span style={{ fontSize: 'larger', fontWeight: 'bold' }}>Unreleased</span>
+                <span style={{ fontSize: 'larger', fontWeight: 'bold' }}>v1.1.1</span>
                 <Text size="sm" c="dimmed">
-                  {/* Date */}
+                  December 20, 2026
                 </Text>
               </div>
             }
@@ -63,15 +53,18 @@ export function Changelog() {
           >
             <ul style={{ margin: 0, paddingLeft: '50px', paddingBottom: '15px' }}>
               <li>
-                <Text size="md">Course/instructor line charts now show every instructor/course, and clicking names below the chart filters it to just those</Text>
+                <Text size="md">Improved course/instructor line chart tooltip for better filtering and display</Text>
                 <ul>
+                  <li>
+                    <Text size="md">Charts now show every instructor/course, and clicking names below the chart filters it to just those</Text>
+                  </li>
                   <li>
                     <Text size="md">Removed chart pagination and the separate full chart page</Text>
                   </li>
                 </ul>
               </li>
               <li>
-                <Text size="md">Search bar data is now cached, so it no longer reloads on every page</Text>
+                <Text size="md">Search bar data is now cached, so it no longer calls the API on every page load</Text>
               </li>
             </ul>
           </Timeline.Item>
